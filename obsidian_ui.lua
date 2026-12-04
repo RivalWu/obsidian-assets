@@ -991,10 +991,12 @@ function Notification:_ensureContainer()
         DisplayOrder = 1000,
     }, parent)
 
-    self._scaleObj = ui.Create("UIScale", { Scale = 1.0 }, self._gui)
+    local isMob = _isMobile
+    self._scaleObj = ui.Create("UIScale", { Scale = isMob and 0.84 or 1.0 }, self._gui)
+    local listW = isMob and 236 or 316
     self._list = ui.Create("Frame", {
-        Size = UDim2.new(0, 316, 1, -24),
-        Position = UDim2.new(1, -330, 0, 12),
+        Size = UDim2.new(0, listW, 1, -24),
+        Position = UDim2.new(1, -(listW + 10), 0, 12),
         BackgroundTransparency = 1,
     }, self._gui)
 
@@ -3350,8 +3352,8 @@ function Window.new(ctx, opts)
     }, header)
 
     local searchBox = ui.Create("TextBox", {
-        Size = UDim2.fromOffset(168, 28),
-        Position = UDim2.new(1, -238, 0.5, -14),
+        Size = UDim2.fromOffset(152, 28),
+        Position = UDim2.new(1, -250, 0.5, -14),
         BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
         Font = Enum.Font.Gotham,
@@ -3418,6 +3420,27 @@ function Window.new(ctx, opts)
     end
     hdrBtn("–", -60, Color3.fromRGB(36, 36, 42), function() self:Close() end)
     hdrBtn("×", -30, T.Accent, function() self:Close() end)
+    local compactBtn = ui.Create("TextButton", {
+        Name = "CompactSidebarBtn",
+        Size = UDim2.fromOffset(26, 26),
+        Position = UDim2.new(1, -92, 0.5, -13),
+        BackgroundColor3 = dpiCfg.CompactMobile and T.Accent or T.SurfaceElevated,
+        BorderSizePixel = 0,
+        Font = Enum.Font.GothamBold,
+        TextSize = 13,
+        TextColor3 = dpiCfg.CompactMobile and Color3.new(1, 1, 1) or T.TextSecondary,
+        Text = "⇄",
+        AutoButtonColor = false,
+        ZIndex = 8,
+    }, header)
+    ui.Corner(compactBtn, 13)
+    self._compactBtn = compactBtn
+    self._onCompactChanged = opts.OnCompactChanged
+    compactBtn.MouseButton1Click:Connect(function()
+        local nextC = not self._dpiCfg.CompactMobile
+        self:SetCompactMode(nextC)
+        if self._onCompactChanged then pcall(self._onCompactChanged, nextC) end
+    end)
 
     local pageHost = ui.Create("Frame", {
         Name = "PageHost",
@@ -3629,6 +3652,11 @@ function Window:SetCompactMode(isCompact)
     self._brandTitle.Visible = not isCompact
     self._brandSub.Visible = not isCompact
     self._statusCard.Visible = not isCompact
+    if self._compactBtn then
+        local T = self._ctx.ThemeManager.Tokens
+        self._compactBtn.BackgroundColor3 = isCompact and T.Accent or T.SurfaceElevated
+        self._compactBtn.TextColor3 = isCompact and Color3.new(1, 1, 1) or T.TextSecondary
+    end
     for _, t in ipairs(self._tabs) do
         if t.NameLbl then t.NameLbl.Visible = not isCompact end
     end
