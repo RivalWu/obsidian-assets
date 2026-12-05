@@ -1,10 +1,4 @@
---[[
-    DWAGCOMMUNITY • Unified FlowAuth Loader (Obsidian Red Luxe)
-    Mendukung multi-place project routing: https://flowauth.net/v1/loaders/dwagcommunity_vd.lua
-    Host file ini (misal di GitHub Raw) lalu bagikan 1 link loadstring ke user.
-]]
-
-;(function()
+do
     local LOADER_URL  = "https://flowauth.net/v1/loaders/dwagcommunity_vd.lua"
     local GET_KEY_URL = "https://flowauth.net/reward/94322ab14131105e073c84ccdbb7fd01"
     local KEY_FILE    = "dwagcommunity_flowauth_key.txt"
@@ -687,4 +681,4 @@
     input.FocusLost:Connect(function(enterPressed)
         if enterPressed then submitNow() end
     end)
-end)()
+end
