@@ -1,0 +1,690 @@
+--[[
+    DWAGCOMMUNITY • Unified FlowAuth Loader (Obsidian Red Luxe)
+    Mendukung multi-place project routing: https://flowauth.net/v1/loaders/dwagcommunity_vd.lua
+    Host file ini (misal di GitHub Raw) lalu bagikan 1 link loadstring ke user.
+]]
+
+;(function()
+    local LOADER_URL  = "https://flowauth.net/v1/loaders/dwagcommunity_vd.lua"
+    local GET_KEY_URL = "https://flowauth.net/reward/94322ab14131105e073c84ccdbb7fd01"
+    local KEY_FILE    = "dwagcommunity_flowauth_key.txt"
+    local PEND_FILE   = "dwagcommunity_flowauth_pending.txt"
+
+    local function trim(s)
+        if type(s) ~= "string" then return "" end
+        return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+    end
+
+    local function safeRead(p)
+        if type(isfile) == "function" and type(readfile) == "function" then
+            local okE, ex = pcall(isfile, p)
+            if okE and ex then
+                local okR, data = pcall(readfile, p)
+                if okR and type(data) == "string" then return trim(data) end
+            end
+        end
+        return ""
+    end
+
+    local function safeWrite(p, content)
+        if type(writefile) == "function" then
+            pcall(writefile, p, tostring(content or ""))
+        end
+    end
+
+    local function safeDelete(p)
+        if type(isfile) == "function" then
+            local okE, ex = pcall(isfile, p)
+            if not (okE and ex) then return end
+        end
+        if type(delfile) == "function" then
+            pcall(delfile, p)
+        elseif type(writefile) == "function" then
+            pcall(writefile, p, "")
+        end
+    end
+
+    local function runFlowAuthProject(key)
+        safeWrite(KEY_FILE, key)
+        safeWrite(PEND_FILE, "1")
+        pcall(function()
+            if type(getgenv) == "function" then getgenv().script_key = key end
+            script_key = key
+        end)
+        local okFetch, src = pcall(function() return game:HttpGet(LOADER_URL) end)
+        if not okFetch or type(src) ~= "string" or src == "" then
+            safeDelete(PEND_FILE)
+            return false, "Gagal mengunduh loader FlowAuth."
+        end
+        local fn, compErr = loadstring(src)
+        if type(fn) ~= "function" then
+            safeDelete(PEND_FILE)
+            return false, "Gagal compile loader: " .. tostring(compErr)
+        end
+        local okRun, runErr = pcall(fn, key)
+        if not okRun then
+            safeDelete(KEY_FILE)
+            safeDelete(PEND_FILE)
+            pcall(function()
+                if type(getgenv) == "function" then getgenv().script_key = nil end
+                script_key = nil
+            end)
+            return false, tostring(runErr)
+        end
+        return true, nil
+    end
+
+    -- 1. Cek jika user sudah isi script_key manual sebelum menjalankan loader
+    local envKey = ""
+    pcall(function()
+        local gk = (type(getgenv) == "function" and getgenv().script_key) or script_key
+        envKey = trim(gk)
+    end)
+    if envKey ~= "" and #envKey <= 512 then
+        local okRun = runFlowAuthProject(envKey)
+        if okRun then return end
+    end
+
+    -- 2. Cek key tersimpan (otomatis hapus jika sesi sebelumnya gagal / expired)
+    local expiredNotice = false
+    if safeRead(PEND_FILE) ~= "" then
+        safeDelete(KEY_FILE)
+        safeDelete(PEND_FILE)
+        expiredNotice = true
+    else
+        local savedKey = safeRead(KEY_FILE)
+        if savedKey ~= "" and #savedKey >= 6 and #savedKey <= 512 then
+            local okRun = runFlowAuthProject(savedKey)
+            if okRun then return end
+            expiredNotice = true
+        end
+    end
+
+    -- 3. Tampilkan Key Box (Obsidian Red Luxe)
+    local Players = game:GetService("Players")
+    local TweenService = game:GetService("TweenService")
+    local UserInputService = game:GetService("UserInputService")
+
+    local FONTS = {
+        Title = Enum.Font.GothamBlack,
+        Bold  = Enum.Font.GothamBold,
+        Semi  = Enum.Font.GothamSemibold,
+        Body  = Enum.Font.Gotham,
+        Quote = Enum.Font.SourceSansItalic,
+    }
+
+    local THEME = {
+        Bg          = Color3.fromRGB(10, 7, 9),
+        BgElevated  = Color3.fromRGB(18, 11, 14),
+        BgHeader    = Color3.fromRGB(15, 9, 12),
+        InputBg     = Color3.fromRGB(22, 14, 17),
+        InputFocus  = Color3.fromRGB(28, 16, 20),
+        Stroke      = Color3.fromRGB(95, 18, 26),
+        StrokeDim   = Color3.fromRGB(52, 22, 28),
+        Accent      = Color3.fromRGB(190, 18, 34),
+        AccentDark  = Color3.fromRGB(125, 12, 24),
+        AccentHi    = Color3.fromRGB(255, 46, 62),
+        Text        = Color3.fromRGB(242, 236, 238),
+        TextMuted   = Color3.fromRGB(165, 145, 150),
+        TextDim     = Color3.fromRGB(115, 96, 102),
+        Success     = Color3.fromRGB(88, 224, 132),
+        Warning     = Color3.fromRGB(245, 190, 80),
+    }
+
+    local function make(class, props, parent)
+        local inst = Instance.new(class)
+        for k, v in pairs(props) do inst[k] = v end
+        inst.Parent = parent
+        return inst
+    end
+
+    local function tween(inst, duration, props, style, dir)
+        local t = TweenService:Create(inst, TweenInfo.new(duration, style or Enum.EasingStyle.Quint, dir or Enum.EasingDirection.Out), props)
+        t:Play()
+        return t
+    end
+
+    local targetParent = nil
+    pcall(function() if type(gethui) == "function" then targetParent = gethui() end end)
+    if not targetParent and syn and syn.protect_gui then
+        pcall(function() targetParent = game:GetService("CoreGui") end)
+    end
+    if not targetParent then
+        pcall(function()
+            local cg = game:GetService("CoreGui")
+            local probe = Instance.new("Folder"); probe.Parent = cg; probe:Destroy()
+            targetParent = cg
+        end)
+    end
+    if not targetParent then
+        local lp = Players.LocalPlayer or Players.PlayerAdded:Wait()
+        targetParent = lp and (lp:FindFirstChildOfClass("PlayerGui") or lp:WaitForChild("PlayerGui", 10))
+    end
+    if not targetParent then return end
+
+    local gui = make("ScreenGui", {
+        Name = "RobloxGuiPrompt_" .. tostring(math.random(1000, 9999)),
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    })
+    if syn and syn.protect_gui then pcall(syn.protect_gui, gui) end
+    gui.Parent = targetParent
+
+    local backdrop = make("Frame", {
+        Name = "Backdrop",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.fromRGB(4, 2, 3),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+    }, gui)
+
+    local main = make("Frame", {
+        Name = "MainCard",
+        Size = UDim2.fromOffset(420, 326),
+        Position = UDim2.new(0.5, 0, 0.5, 14),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundColor3 = THEME.Bg,
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+    }, gui)
+    make("UICorner", { CornerRadius = UDim.new(0, 16) }, main)
+    local mainScale = make("UIScale", { Scale = 0.92 }, main)
+
+    make("UIGradient", {
+        Rotation = 135,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 12, 16)),
+            ColorSequenceKeypoint.new(0.45, THEME.Bg),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(16, 8, 11)),
+        }),
+    }, main)
+
+    local mainStroke = make("UIStroke", {
+        Color = Color3.new(1, 1, 1),
+        Thickness = 1.4,
+        Transparency = 0.15,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    }, main)
+    make("UIGradient", {
+        Rotation = 45,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, THEME.AccentHi),
+            ColorSequenceKeypoint.new(0.4, THEME.Stroke),
+            ColorSequenceKeypoint.new(1, THEME.StrokeDim),
+        }),
+    }, mainStroke)
+
+    local topGlow = make("Frame", {
+        Name = "TopGlow",
+        Size = UDim2.new(1, 0, 0, 2),
+        Position = UDim2.fromOffset(0, 0),
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        BorderSizePixel = 0,
+    }, main)
+    make("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, THEME.Bg),
+            ColorSequenceKeypoint.new(0.25, THEME.Accent),
+            ColorSequenceKeypoint.new(0.5, THEME.AccentHi),
+            ColorSequenceKeypoint.new(0.75, THEME.Accent),
+            ColorSequenceKeypoint.new(1, THEME.Bg),
+        }),
+    }, topGlow)
+
+    local header = make("Frame", {
+        Name = "Header",
+        Size = UDim2.new(1, 0, 0, 42),
+        Position = UDim2.fromOffset(0, 2),
+        BackgroundColor3 = THEME.BgHeader,
+        BackgroundTransparency = 0.35,
+        BorderSizePixel = 0,
+    }, main)
+
+    local badge = make("Frame", {
+        Size = UDim2.fromOffset(124, 22),
+        Position = UDim2.new(0, 22, 0.5, 0),
+        AnchorPoint = Vector2.new(0, 0.5),
+        BackgroundColor3 = THEME.BgElevated,
+        BorderSizePixel = 0,
+    }, header)
+    make("UICorner", { CornerRadius = UDim.new(1, 0) }, badge)
+    make("UIStroke", { Color = THEME.StrokeDim, Thickness = 1 }, badge)
+
+    local badgeDot = make("Frame", {
+        Size = UDim2.fromOffset(6, 6),
+        Position = UDim2.new(0, 9, 0.5, 0),
+        AnchorPoint = Vector2.new(0, 0.5),
+        BackgroundColor3 = THEME.AccentHi,
+        BorderSizePixel = 0,
+    }, badge)
+    make("UICorner", { CornerRadius = UDim.new(1, 0) }, badgeDot)
+
+    make("TextLabel", {
+        Size = UDim2.new(1, -22, 1, 0),
+        Position = UDim2.fromOffset(20, 0),
+        BackgroundTransparency = 1,
+        Font = FONTS.Semi,
+        Text = "PRIVATE ACCESS",
+        TextSize = 10,
+        TextColor3 = THEME.TextMuted,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, badge)
+
+    local closeBtn = make("TextButton", {
+        Name = "CloseButton",
+        Size = UDim2.fromOffset(26, 26),
+        Position = UDim2.new(1, -20, 0.5, 0),
+        AnchorPoint = Vector2.new(1, 0.5),
+        BackgroundColor3 = THEME.BgElevated,
+        BackgroundTransparency = 0.3,
+        Font = FONTS.Bold,
+        Text = "X",
+        TextSize = 12,
+        TextColor3 = THEME.TextDim,
+        AutoButtonColor = false,
+    }, header)
+    make("UICorner", { CornerRadius = UDim.new(0, 7) }, closeBtn)
+    local closeStroke = make("UIStroke", { Color = THEME.StrokeDim, Thickness = 1 }, closeBtn)
+
+    make("Frame", {
+        Size = UDim2.new(1, 0, 0, 1),
+        Position = UDim2.new(0, 0, 1, -1),
+        BackgroundColor3 = THEME.StrokeDim,
+        BackgroundTransparency = 0.35,
+        BorderSizePixel = 0,
+    }, header)
+
+    local titleLabel = make("TextLabel", {
+        Name = "Title",
+        Size = UDim2.new(1, -44, 0, 32),
+        Position = UDim2.fromOffset(22, 56),
+        BackgroundTransparency = 1,
+        Font = FONTS.Title,
+        Text = "DWAGCOMMUNITY",
+        TextSize = 21,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, main)
+    make("UIGradient", {
+        Rotation = 90,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, THEME.Text),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(255, 190, 196)),
+            ColorSequenceKeypoint.new(1, THEME.AccentHi),
+        }),
+    }, titleLabel)
+
+    local quoteBox = make("Frame", {
+        Name = "QuoteBox",
+        Size = UDim2.new(1, -44, 0, 24),
+        Position = UDim2.fromOffset(22, 92),
+        BackgroundTransparency = 1,
+    }, main)
+
+    local quoteBar = make("Frame", {
+        Size = UDim2.new(0, 2, 0, 16),
+        Position = UDim2.new(0, 0, 0.5, 0),
+        AnchorPoint = Vector2.new(0, 0.5),
+        BackgroundColor3 = THEME.Accent,
+        BorderSizePixel = 0,
+    }, quoteBox)
+    make("UICorner", { CornerRadius = UDim.new(1, 0) }, quoteBar)
+
+    make("TextLabel", {
+        Name = "Quote",
+        Size = UDim2.new(1, -12, 1, 0),
+        Position = UDim2.fromOffset(10, 0),
+        BackgroundTransparency = 1,
+        Font = FONTS.Quote,
+        Text = '"became a yin in a world of yang\'s"',
+        TextSize = 15,
+        TextColor3 = THEME.TextMuted,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, quoteBox)
+
+    local divider = make("Frame", {
+        Size = UDim2.new(1, -44, 0, 1),
+        Position = UDim2.fromOffset(22, 128),
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        BorderSizePixel = 0,
+    }, main)
+    make("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, THEME.Accent),
+            ColorSequenceKeypoint.new(0.45, THEME.StrokeDim),
+            ColorSequenceKeypoint.new(1, THEME.Bg),
+        }),
+    }, divider)
+
+    make("TextLabel", {
+        Size = UDim2.new(0.5, -22, 0, 16),
+        Position = UDim2.fromOffset(22, 142),
+        BackgroundTransparency = 1,
+        Font = FONTS.Semi,
+        Text = "ACCESS KEY",
+        TextSize = 11,
+        TextColor3 = THEME.TextDim,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, main)
+
+    make("TextLabel", {
+        Size = UDim2.new(0.5, -22, 0, 16),
+        Position = UDim2.new(0.5, 0, 0, 142),
+        BackgroundTransparency = 1,
+        Font = FONTS.Body,
+        Text = "FLOWAUTH CLOUD",
+        TextSize = 10,
+        TextColor3 = THEME.TextDim,
+        TextTransparency = 0.25,
+        TextXAlignment = Enum.TextXAlignment.Right,
+    }, main)
+
+    local inputBasePos = UDim2.fromOffset(22, 162)
+    local inputWrap = make("Frame", {
+        Name = "InputWrapper",
+        Size = UDim2.new(1, -44, 0, 42),
+        Position = inputBasePos,
+        BackgroundColor3 = THEME.InputBg,
+        BorderSizePixel = 0,
+    }, main)
+    make("UICorner", { CornerRadius = UDim.new(0, 10) }, inputWrap)
+    local inputStroke = make("UIStroke", {
+        Color = THEME.StrokeDim,
+        Thickness = 1.2,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    }, inputWrap)
+
+    local keyPrefix = make("TextLabel", {
+        Size = UDim2.fromOffset(30, 42),
+        Position = UDim2.fromOffset(8, 0),
+        BackgroundTransparency = 1,
+        Font = FONTS.Bold,
+        Text = ">",
+        TextSize = 14,
+        TextColor3 = THEME.Accent,
+    }, inputWrap)
+
+    local input = make("TextBox", {
+        Name = "KeyInput",
+        Size = UDim2.new(1, -46, 1, 0),
+        Position = UDim2.fromOffset(36, 0),
+        BackgroundTransparency = 1,
+        Font = FONTS.Bold,
+        Text = "",
+        PlaceholderText = "Enter your access key...",
+        PlaceholderColor3 = THEME.TextDim,
+        TextColor3 = THEME.Text,
+        TextSize = 14,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ClearTextOnFocus = false,
+        ClipsDescendants = true,
+    }, inputWrap)
+    make("UIPadding", { PaddingRight = UDim.new(0, 10) }, input)
+
+    local statusRow = make("Frame", {
+        Name = "StatusRow",
+        Size = UDim2.new(1, -44, 0, 18),
+        Position = UDim2.fromOffset(22, 212),
+        BackgroundTransparency = 1,
+    }, main)
+
+    local statusDot = make("Frame", {
+        Size = UDim2.fromOffset(6, 6),
+        Position = UDim2.new(0, 2, 0.5, 0),
+        AnchorPoint = Vector2.new(0, 0.5),
+        BackgroundColor3 = THEME.TextDim,
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+    }, statusRow)
+    make("UICorner", { CornerRadius = UDim.new(1, 0) }, statusDot)
+
+    local status = make("TextLabel", {
+        Name = "StatusLabel",
+        Size = UDim2.new(1, -16, 1, 0),
+        Position = UDim2.fromOffset(14, 0),
+        BackgroundTransparency = 1,
+        Font = FONTS.Body,
+        Text = "",
+        TextSize = 12,
+        TextColor3 = THEME.TextMuted,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextTruncate = Enum.TextTruncate.AtEnd,
+    }, statusRow)
+
+    local function setStatus(msg, color)
+        status.Text = msg
+        if msg == "" then
+            statusDot.BackgroundTransparency = 1
+        else
+            statusDot.BackgroundTransparency = 0
+            statusDot.BackgroundColor3 = color or THEME.TextMuted
+            status.TextColor3 = color or THEME.TextMuted
+        end
+    end
+
+    if expiredNotice then
+        setStatus("Key tersimpan expired / tidak valid. Ambil key baru.", THEME.AccentHi)
+    end
+
+    local btn = make("TextButton", {
+        Name = "AuthButton",
+        Size = UDim2.new(0.66, -24, 0, 44),
+        Position = UDim2.fromOffset(22, 238),
+        BackgroundColor3 = THEME.AccentDark,
+        Font = FONTS.Bold,
+        Text = "",
+        TextSize = 13,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        AutoButtonColor = false,
+        ZIndex = 5,
+    }, main)
+    make("UICorner", { CornerRadius = UDim.new(0, 10) }, btn)
+
+    local btnLabel = make("TextLabel", {
+        Name = "Label",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1,
+        Font = FONTS.Bold,
+        Text = "REDEEM KEY",
+        TextSize = 13,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        ZIndex = 6,
+    }, btn)
+
+    make("UIGradient", {
+        Rotation = 45,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 16, 32)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(225, 29, 72)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 10, 24)),
+        }),
+    }, btn)
+
+    local btnStroke = make("UIStroke", {
+        Color = THEME.AccentHi,
+        Thickness = 1.2,
+        Transparency = 0.3,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    }, btn)
+    local btnScale = make("UIScale", { Scale = 1 }, btn)
+
+    local getKeyBtn = make("TextButton", {
+        Name = "GetKeyButton",
+        Size = UDim2.new(0.34, -20, 0, 44),
+        Position = UDim2.new(0.66, 2, 0, 238),
+        BackgroundColor3 = THEME.BgElevated,
+        Font = FONTS.Bold,
+        Text = "GET KEY",
+        TextSize = 11,
+        TextColor3 = Color3.fromRGB(250, 204, 21),
+        AutoButtonColor = false,
+        ZIndex = 5,
+    }, main)
+    make("UICorner", { CornerRadius = UDim.new(0, 10) }, getKeyBtn)
+    make("UIStroke", {
+        Color = Color3.fromRGB(250, 204, 21),
+        Thickness = 1.2,
+        Transparency = 0.35,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    }, getKeyBtn)
+
+    make("TextLabel", {
+        Size = UDim2.new(0.5, -22, 0, 14),
+        Position = UDim2.fromOffset(22, 296),
+        BackgroundTransparency = 1,
+        Font = FONTS.Semi,
+        Text = "DWAGCOMMUNITY",
+        TextSize = 10,
+        TextColor3 = THEME.TextDim,
+        TextTransparency = 0.35,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, main)
+
+    make("TextLabel", {
+        Size = UDim2.new(0.5, -22, 0, 14),
+        Position = UDim2.new(0.5, 0, 0, 296),
+        BackgroundTransparency = 1,
+        Font = FONTS.Body,
+        Text = "OBSIDIAN RED LUXE • FLOWAUTH",
+        TextSize = 10,
+        TextColor3 = THEME.TextDim,
+        TextTransparency = 0.45,
+        TextXAlignment = Enum.TextXAlignment.Right,
+    }, main)
+
+    tween(backdrop, 0.3, { BackgroundTransparency = 0.42 })
+    tween(mainScale, 0.35, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    tween(main, 0.35, { Position = UDim2.fromScale(0.5, 0.5) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+
+    local connections = {}
+    local isBusy = false
+
+    local function closeGui()
+        for _, conn in ipairs(connections) do
+            if conn.Connected then pcall(function() conn:Disconnect() end) end
+        end
+        pcall(function()
+            if gui and gui.Parent then
+                gui.Enabled = false
+                gui:Destroy()
+            end
+        end)
+    end
+
+    local dragging, dragStart, startPos = false, nil, nil
+    table.insert(connections, header.InputBegan:Connect(function(inp)
+        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+            dragging = true; dragStart = inp.Position; startPos = main.Position
+        end
+    end))
+    table.insert(connections, UserInputService.InputChanged:Connect(function(inp)
+        if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+            local delta = inp.Position - dragStart
+            main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end))
+    table.insert(connections, UserInputService.InputEnded:Connect(function(inp)
+        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end))
+
+    closeBtn.MouseEnter:Connect(function()
+        tween(closeBtn, 0.15, { BackgroundColor3 = THEME.Accent, BackgroundTransparency = 0, TextColor3 = Color3.new(1, 1, 1) })
+        tween(closeStroke, 0.15, { Color = THEME.AccentHi })
+    end)
+    closeBtn.MouseLeave:Connect(function()
+        tween(closeBtn, 0.15, { BackgroundColor3 = THEME.BgElevated, BackgroundTransparency = 0.3, TextColor3 = THEME.TextDim })
+        tween(closeStroke, 0.15, { Color = THEME.StrokeDim })
+    end)
+    closeBtn.MouseButton1Click:Connect(closeGui)
+
+    input.Focused:Connect(function()
+        tween(inputWrap, 0.18, { BackgroundColor3 = THEME.InputFocus })
+        tween(inputStroke, 0.18, { Color = THEME.AccentHi, Thickness = 1.5 })
+        tween(keyPrefix, 0.18, { TextColor3 = THEME.AccentHi })
+    end)
+    input.FocusLost:Connect(function()
+        tween(inputWrap, 0.18, { BackgroundColor3 = THEME.InputBg })
+        tween(inputStroke, 0.18, { Color = THEME.StrokeDim, Thickness = 1.2 })
+        tween(keyPrefix, 0.18, { TextColor3 = THEME.Accent })
+    end)
+
+    btn.MouseEnter:Connect(function()
+        if isBusy then return end
+        tween(btnStroke, 0.15, { Transparency = 0.1 })
+        tween(btnScale, 0.15, { Scale = 1.015 })
+    end)
+    btn.MouseLeave:Connect(function()
+        tween(btnStroke, 0.15, { Transparency = 0.3 })
+        tween(btnScale, 0.15, { Scale = 1 })
+    end)
+    btn.MouseButton1Down:Connect(function()
+        if isBusy then return end
+        tween(btnScale, 0.08, { Scale = 0.98 })
+    end)
+    btn.MouseButton1Up:Connect(function()
+        if isBusy then return end
+        tween(btnScale, 0.12, { Scale = 1.015 })
+    end)
+
+    local function shakeInput()
+        local offsets = { -6, 6, -4, 4, -2, 0 }
+        for _, dx in ipairs(offsets) do
+            tween(inputWrap, 0.04, { Position = UDim2.fromOffset(inputBasePos.X.Offset + dx, inputBasePos.Y.Offset) }, Enum.EasingStyle.Sine)
+            task.wait(0.04)
+        end
+    end
+
+    getKeyBtn.MouseButton1Click:Connect(function()
+        local setclip = setclipboard or toclipboard or (Clipboard and Clipboard.set) or (syn and syn.write_clipboard)
+        if setclip then pcall(setclip, GET_KEY_URL) end
+        local openUrlFn = openurl or (syn and syn.openurl) or (identifyexecutor and getgenv and getgenv().openurl)
+        if openUrlFn then pcall(openUrlFn, GET_KEY_URL) end
+        pcall(function()
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "FlowAuth Key System",
+                Text = "Link copied! Open browser to get your key.",
+                Duration = 7,
+            })
+        end)
+        setStatus("Link tersalin! Buka browser untuk klaim key.", THEME.Success)
+    end)
+
+    local function submitNow()
+        if isBusy then return end
+        local k = trim(input.Text)
+        if k == "" then
+            setStatus("Masukkan access key terlebih dahulu.", THEME.Warning)
+            task.spawn(shakeInput)
+            return
+        end
+        if #k > 512 then
+            setStatus("Key terlalu panjang (maks 512 karakter).", THEME.AccentHi)
+            task.spawn(shakeInput)
+            return
+        end
+        isBusy = true
+        btnLabel.Text = "VERIFYING..."
+        setStatus("Memverifikasi key ke FlowAuth...", THEME.Warning)
+        task.spawn(function()
+            local okRun, errMsg = runFlowAuthProject(k)
+            if okRun then
+                setStatus("Key diterima! Memuat script...", THEME.Success)
+                task.wait(0.25)
+                closeGui()
+            else
+                isBusy = false
+                btnLabel.Text = "REDEEM KEY"
+                setStatus("Key ditolak / expired: " .. tostring(errMsg):sub(1, 55), THEME.AccentHi)
+                task.spawn(shakeInput)
+            end
+        end)
+    end
+
+    btn.MouseButton1Click:Connect(submitNow)
+    input.FocusLost:Connect(function(enterPressed)
+        if enterPressed then submitNow() end
+    end)
+end)()
