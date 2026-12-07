@@ -1,4 +1,9 @@
 do
+    if not game:IsLoaded() then
+        pcall(function() game.Loaded:Wait() end)
+    end
+    pcall(function() task.wait(0.35) end)
+
     local LOADER_URL  = "https://flowauth.net/v1/loaders/dwagcommunity_vd.lua"
     local GET_KEY_URL = "https://flowauth.net/reward/94322ab14131105e073c84ccdbb7fd01"
     local KEY_FILE    = "dwagcommunity_flowauth_key.txt"
@@ -45,9 +50,8 @@ do
 
     local function isExplicitAuthReject(errMsg)
         local s = tostring(errMsg or ""):lower()
-        return (s:find("invalid") or s:find("expired") or s:find("unauthor")
-            or s:find("blacklist") or s:find("revoked") or s:find("hwid")
-            or s:find("banned") or s:find("keyless")) and true or false
+        return (s:find("invalid") or s:find("expired") or s:find("revoked")
+            or s:find("blacklist") or s:find("banned") or s:find("keyless")) and true or false
     end
 
     local function runFlowAuthProject(key, nextPendStr)
@@ -69,15 +73,25 @@ do
         end
         local okRun, runErr = pcall(fn, key)
         if not okRun then
+            local errStr = tostring(runErr)
+            if errStr:lower():find("hwid") then
+                pcall(function() task.wait(1.0) end)
+                local okRetry, retryErr = pcall(fn, key)
+                if okRetry then
+                    safeDelete(PEND_FILE)
+                    return true, nil
+                end
+                errStr = tostring(retryErr)
+            end
             safeDelete(PEND_FILE)
-            if isExplicitAuthReject(runErr) then
+            if isExplicitAuthReject(errStr) or errStr:lower():find("hwid") then
                 safeDelete(KEY_FILE)
                 pcall(function()
                     if type(getgenv) == "function" then getgenv().script_key = nil end
                     script_key = nil
                 end)
             end
-            return false, tostring(runErr)
+            return false, errStr
         end
         safeDelete(PEND_FILE)
         return true, nil
@@ -94,33 +108,22 @@ do
         if okRun then return end
     end
 
-    -- 2. Cek key tersimpan (toleran hop/teleport berulang: hanya reset jika >= 3x gagal non-overlapping >= 10s atau ditolak eksplisit)
+    -- 2. Cek key tersimpan: JANGAN hapus key hanya karena pending tertinggal saat user keluar/putus di tengah loading!
+    -- KEY_FILE hanya dihapus bila server FlowAuth secara eksplisit menolak key (invalid/expired/revoked/banned/hwid).
     local expiredNotice = false
     local rawPend = safeRead(PEND_FILE)
-    local pCntStr, pTsStr = rawPend:match("^(%d+)|(%d+)$")
-    local pCnt = tonumber(pCntStr) or (rawPend ~= "" and 1 or 0)
-    local pTs = tonumber(pTsStr) or 0
-    local nowT = nowSec()
-    local isOverlappingHop = (pTs > 0) and (math.abs(nowT - pTs) < 10)
-
-    if pCnt >= 3 and not isOverlappingHop then
-        safeDelete(KEY_FILE)
+    if rawPend ~= "" then
         safeDelete(PEND_FILE)
-        expiredNotice = true
-    else
-        local savedKey = safeRead(KEY_FILE)
-        if savedKey ~= "" and #savedKey >= 6 and #savedKey <= 512 then
-            local nextCnt = (pCnt == 0) and 1 or (isOverlappingHop and pCnt or (pCnt + 1))
-            local keepTs = isOverlappingHop and pTs or nowT
-            local okRun, runErr = runFlowAuthProject(savedKey, tostring(nextCnt) .. "|" .. tostring(keepTs))
-            if okRun then return end
-            if isExplicitAuthReject(runErr) then
-                expiredNotice = true
-            else
-                return
-            end
-        elseif rawPend ~= "" then
-            safeDelete(PEND_FILE)
+    end
+    local savedKey = safeRead(KEY_FILE)
+    if savedKey ~= "" and #savedKey >= 6 and #savedKey <= 512 then
+        local okRun, runErr = runFlowAuthProject(savedKey, "1|" .. tostring(nowSec()))
+        if okRun then return end
+        local eLow = tostring(runErr or ""):lower()
+        if isExplicitAuthReject(runErr) or eLow:find("hwid") then
+            expiredNotice = true
+        else
+            return
         end
     end
 
