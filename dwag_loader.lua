@@ -38,9 +38,21 @@ do
         end
     end
 
-    local function runFlowAuthProject(key)
+    local function nowSec()
+        local okT, t = pcall(os.time)
+        return (okT and type(t) == "number") and t or math.floor(os.clock())
+    end
+
+    local function isExplicitAuthReject(errMsg)
+        local s = tostring(errMsg or ""):lower()
+        return (s:find("invalid") or s:find("expired") or s:find("unauthor")
+            or s:find("blacklist") or s:find("revoked") or s:find("hwid")
+            or s:find("banned") or s:find("keyless")) and true or false
+    end
+
+    local function runFlowAuthProject(key, nextPendStr)
         safeWrite(KEY_FILE, key)
-        safeWrite(PEND_FILE, "1")
+        safeWrite(PEND_FILE, nextPendStr or ("1|" .. tostring(nowSec())))
         pcall(function()
             if type(getgenv) == "function" then getgenv().script_key = key end
             script_key = key
@@ -57,14 +69,17 @@ do
         end
         local okRun, runErr = pcall(fn, key)
         if not okRun then
-            safeDelete(KEY_FILE)
             safeDelete(PEND_FILE)
-            pcall(function()
-                if type(getgenv) == "function" then getgenv().script_key = nil end
-                script_key = nil
-            end)
+            if isExplicitAuthReject(runErr) then
+                safeDelete(KEY_FILE)
+                pcall(function()
+                    if type(getgenv) == "function" then getgenv().script_key = nil end
+                    script_key = nil
+                end)
+            end
             return false, tostring(runErr)
         end
+        safeDelete(PEND_FILE)
         return true, nil
     end
 
@@ -79,18 +94,33 @@ do
         if okRun then return end
     end
 
-    -- 2. Cek key tersimpan (otomatis hapus jika sesi sebelumnya gagal / expired)
+    -- 2. Cek key tersimpan (toleran hop/teleport berulang: hanya reset jika >= 3x gagal non-overlapping >= 10s atau ditolak eksplisit)
     local expiredNotice = false
-    if safeRead(PEND_FILE) ~= "" then
+    local rawPend = safeRead(PEND_FILE)
+    local pCntStr, pTsStr = rawPend:match("^(%d+)|(%d+)$")
+    local pCnt = tonumber(pCntStr) or (rawPend ~= "" and 1 or 0)
+    local pTs = tonumber(pTsStr) or 0
+    local nowT = nowSec()
+    local isOverlappingHop = (pTs > 0) and (math.abs(nowT - pTs) < 10)
+
+    if pCnt >= 3 and not isOverlappingHop then
         safeDelete(KEY_FILE)
         safeDelete(PEND_FILE)
         expiredNotice = true
     else
         local savedKey = safeRead(KEY_FILE)
         if savedKey ~= "" and #savedKey >= 6 and #savedKey <= 512 then
-            local okRun = runFlowAuthProject(savedKey)
+            local nextCnt = (pCnt == 0) and 1 or (isOverlappingHop and pCnt or (pCnt + 1))
+            local keepTs = isOverlappingHop and pTs or nowT
+            local okRun, runErr = runFlowAuthProject(savedKey, tostring(nextCnt) .. "|" .. tostring(keepTs))
             if okRun then return end
-            expiredNotice = true
+            if isExplicitAuthReject(runErr) then
+                expiredNotice = true
+            else
+                return
+            end
+        elseif rawPend ~= "" then
+            safeDelete(PEND_FILE)
         end
     end
 
