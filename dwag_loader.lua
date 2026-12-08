@@ -54,6 +54,36 @@ do
             or s:find("blacklist") or s:find("banned") or s:find("keyless")) and true or false
     end
 
+    local function httpGetWithRetry(url, attempts)
+        local tries = attempts or 3
+        local reqFn = http_request or request or (http and http.request) or (syn and syn.request)
+        local lastErr = "HTTP failed"
+        for i = 1, tries do
+            local okG, body = pcall(function() return game:HttpGet(url) end)
+            if okG and type(body) == "string" and #body > 0 then
+                return true, body
+            elseif not okG then
+                lastErr = tostring(body)
+            end
+            if type(reqFn) == "function" then
+                local okR, res = pcall(reqFn, { Url = url, Method = "GET", Headers = { ["User-Agent"] = "Roblox/WinInet" } })
+                if okR and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
+                    local sc = tonumber(res.StatusCode or res.status or 200)
+                    if not sc or (sc >= 200 and sc < 300) then
+                        return true, res.Body
+                    end
+                    lastErr = "HTTP " .. tostring(sc)
+                elseif not okR then
+                    lastErr = tostring(res)
+                end
+            end
+            if i < tries then
+                pcall(function() task.wait(0.6 * i) end)
+            end
+        end
+        return false, lastErr
+    end
+
     local function runFlowAuthProject(key, nextPendStr)
         safeWrite(KEY_FILE, key)
         safeWrite(PEND_FILE, nextPendStr or ("1|" .. tostring(nowSec())))
@@ -61,10 +91,10 @@ do
             if type(getgenv) == "function" then getgenv().script_key = key end
             script_key = key
         end)
-        local okFetch, src = pcall(function() return game:HttpGet(LOADER_URL) end)
+        local okFetch, src = httpGetWithRetry(LOADER_URL, 3)
         if not okFetch or type(src) ~= "string" or src == "" then
             safeDelete(PEND_FILE)
-            return false, "Gagal mengunduh loader FlowAuth."
+            return false, "Gagal mengunduh loader FlowAuth (" .. tostring(src) .. ")"
         end
         local fn, compErr = loadstring(src)
         if type(fn) ~= "function" then
@@ -111,6 +141,7 @@ do
     -- 2. Cek key tersimpan: JANGAN hapus key hanya karena pending tertinggal saat user keluar/putus di tengah loading!
     -- KEY_FILE hanya dihapus bila server FlowAuth secara eksplisit menolak key (invalid/expired/revoked/banned/hwid).
     local expiredNotice = false
+    local networkErrNotice = nil
     local rawPend = safeRead(PEND_FILE)
     if rawPend ~= "" then
         safeDelete(PEND_FILE)
@@ -123,7 +154,7 @@ do
         if isExplicitAuthReject(runErr) or eLow:find("hwid") then
             expiredNotice = true
         else
-            return
+            networkErrNotice = tostring(runErr or "Koneksi / compile gagal")
         end
     end
 
@@ -492,6 +523,9 @@ do
 
     if expiredNotice then
         setStatus("Key tersimpan expired / tidak valid. Ambil key baru.", THEME.AccentHi)
+    elseif networkErrNotice then
+        input.Text = savedKey
+        setStatus("Koneksi/FlowAuth gagal (tap REDEEM): " .. networkErrNotice:sub(1, 36), THEME.Warning)
     end
 
     local btn = make("TextButton", {
