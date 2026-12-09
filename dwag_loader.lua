@@ -127,12 +127,31 @@ do
         return true, nil
     end
 
+    local resetNotice = false
+    local forceReset = false
+    pcall(function()
+        forceReset = (type(getgenv) == "function" and getgenv().DWAG_RESET_KEY == true) or (_G.DWAG_RESET_KEY == true)
+        if forceReset then
+            if type(getgenv) == "function" then
+                getgenv().DWAG_RESET_KEY = false
+                getgenv().script_key = nil
+            end
+            _G.DWAG_RESET_KEY = false
+            script_key = nil
+            safeDelete(KEY_FILE)
+            safeDelete(PEND_FILE)
+            resetNotice = true
+        end
+    end)
+
     -- 1. Cek jika user sudah isi script_key manual sebelum menjalankan loader
     local envKey = ""
-    pcall(function()
-        local gk = (type(getgenv) == "function" and getgenv().script_key) or script_key
-        envKey = trim(gk)
-    end)
+    if not forceReset then
+        pcall(function()
+            local gk = (type(getgenv) == "function" and getgenv().script_key) or script_key
+            envKey = trim(gk)
+        end)
+    end
     if envKey ~= "" and #envKey <= 512 then
         local okRun = runFlowAuthProject(envKey)
         if okRun then return end
@@ -147,7 +166,7 @@ do
         safeDelete(PEND_FILE)
     end
     local savedKey = safeRead(KEY_FILE)
-    if savedKey ~= "" and #savedKey >= 6 and #savedKey <= 512 then
+    if (not forceReset) and savedKey ~= "" and #savedKey >= 6 and #savedKey <= 512 then
         local okRun, runErr = runFlowAuthProject(savedKey, "1|" .. tostring(nowSec()))
         if okRun then return end
         local eLow = tostring(runErr or ""):lower()
@@ -521,7 +540,9 @@ do
         end
     end
 
-    if expiredNotice then
+    if resetNotice then
+        setStatus("Key lama di-reset! Masukkan key baru (Free / Lifetime).", THEME.Success)
+    elseif expiredNotice then
         setStatus("Key tersimpan expired / tidak valid. Ambil key baru.", THEME.AccentHi)
     elseif networkErrNotice then
         input.Text = savedKey
@@ -530,7 +551,7 @@ do
 
     local btn = make("TextButton", {
         Name = "AuthButton",
-        Size = UDim2.new(0.66, -24, 0, 44),
+        Size = UDim2.new(0.50, -24, 0, 44),
         Position = UDim2.fromOffset(22, 238),
         BackgroundColor3 = THEME.AccentDark,
         Font = FONTS.Bold,
@@ -572,8 +593,8 @@ do
 
     local getKeyBtn = make("TextButton", {
         Name = "GetKeyButton",
-        Size = UDim2.new(0.34, -20, 0, 44),
-        Position = UDim2.new(0.66, 2, 0, 238),
+        Size = UDim2.new(0.26, -6, 0, 44),
+        Position = UDim2.new(0.50, 2, 0, 238),
         BackgroundColor3 = THEME.BgElevated,
         Font = FONTS.Bold,
         Text = "GET KEY",
@@ -589,6 +610,26 @@ do
         Transparency = 0.35,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
     }, getKeyBtn)
+
+    local resetKeyBtn = make("TextButton", {
+        Name = "ResetKeyButton",
+        Size = UDim2.new(0.24, -18, 0, 44),
+        Position = UDim2.new(0.76, 0, 0, 238),
+        BackgroundColor3 = THEME.BgElevated,
+        Font = FONTS.Bold,
+        Text = "RESET",
+        TextSize = 11,
+        TextColor3 = THEME.AccentHi,
+        AutoButtonColor = false,
+        ZIndex = 5,
+    }, main)
+    make("UICorner", { CornerRadius = UDim.new(0, 10) }, resetKeyBtn)
+    make("UIStroke", {
+        Color = THEME.Accent,
+        Thickness = 1.2,
+        Transparency = 0.35,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    }, resetKeyBtn)
 
     make("TextLabel", {
         Size = UDim2.new(0.5, -22, 0, 14),
@@ -711,6 +752,22 @@ do
             })
         end)
         setStatus("Link tersalin! Buka browser untuk klaim key.", THEME.Success)
+    end)
+
+    resetKeyBtn.MouseButton1Click:Connect(function()
+        if isBusy then return end
+        safeDelete(KEY_FILE)
+        safeDelete(PEND_FILE)
+        pcall(function()
+            if type(getgenv) == "function" then
+                getgenv().script_key = nil
+                getgenv().DWAG_RESET_KEY = false
+            end
+            script_key = nil
+        end)
+        input.Text = ""
+        savedKey = ""
+        setStatus("Key tersimpan & auto-load berhasil dihapus! Masukkan key baru.", THEME.Success)
     end)
 
     local function submitNow()
