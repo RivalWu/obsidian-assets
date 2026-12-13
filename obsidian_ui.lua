@@ -390,18 +390,7 @@ local CoreGui = nil
 pcall(function() CoreGui = game:GetService("CoreGui") end)
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
-local GuiService = game:GetService("GuiService")
 local _isMobile = (UIS.TouchEnabled and not UIS.KeyboardEnabled) or (UIS.TouchEnabled and UIS.MouseEnabled == false)
-
-local function _getMobileTopInset()
-    if not _isMobile then return 0 end
-    local y = 0
-    pcall(function()
-        local tl = GuiService:GetGuiInset()
-        y = (tl and tl.Y) or 0
-    end)
-    return math.clamp(y, 0, 64)
-end
 
 local UIBackend = {}
 
@@ -2759,7 +2748,6 @@ function Controls.MetricStrip(ctx, windowObj, parent, opts)
             Size = UDim2.new(1 / count, 0, 1, 0),
             Position = UDim2.new((i - 1) / count, 0, 0, 0),
             BackgroundTransparency = 1,
-            ClipsDescendants = true,
         }, strip)
         if i > 1 then
             ui.Create("Frame", {
@@ -2778,7 +2766,6 @@ function Controls.MetricStrip(ctx, windowObj, parent, opts)
             TextSize = 11,
             TextColor3 = T.TextMuted,
             TextXAlignment = Enum.TextXAlignment.Left,
-            TextTruncate = Enum.TextTruncate.AtEnd,
             Text = tostring(it.Label or ""),
         }, cell)
         local vLbl = ui.Create("TextLabel", {
@@ -2895,16 +2882,13 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
         Size = UDim2.new(0.48, 0, 1, 0),
         BackgroundColor3 = Color3.fromRGB(20, 20, 24),
         BorderSizePixel = 0,
-        ClipsDescendants = true,
         Font = Enum.Font.GothamSemibold,
         TextSize = 11,
         TextColor3 = T.TextPrimary,
-        TextTruncate = Enum.TextTruncate.AtEnd,
         Text = "Refresh Keybinds",
         AutoButtonColor = false,
     }, btnRow)
     ui.Corner(refBtn, 6)
-    ui.Padding(refBtn, 0, 0, 4, 4)
     ui.Stroke(refBtn, T.BorderSubtle, 1, 0.90)
     refBtn.MouseButton1Click:Connect(rebuild)
 
@@ -2913,16 +2897,13 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
         Position = UDim2.new(0.52, 0, 0, 0),
         BackgroundColor3 = T.AccentDark,
         BorderSizePixel = 0,
-        ClipsDescendants = true,
         Font = Enum.Font.GothamSemibold,
         TextSize = 11,
         TextColor3 = T.TextPrimary,
-        TextTruncate = Enum.TextTruncate.AtEnd,
         Text = "Reset All Keybinds",
         AutoButtonColor = false,
     }, btnRow)
     ui.Corner(clearBtn, 6)
-    ui.Padding(clearBtn, 0, 0, 4, 4)
     ui.Stroke(clearBtn, T.Accent, 1, 0.45)
     clearBtn.MouseButton1Click:Connect(function()
         if opts.OnResetAll then pcall(opts.OnResetAll) end
@@ -3097,18 +3078,7 @@ return Section
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
-local GuiService = game:GetService("GuiService")
 local _isMobile = (UIS.TouchEnabled and not UIS.KeyboardEnabled) or (UIS.TouchEnabled and UIS.MouseEnabled == false)
-
-local function _getMobileTopInset()
-    if not _isMobile then return 0 end
-    local y = 0
-    pcall(function()
-        local tl = GuiService:GetGuiInset()
-        y = (tl and tl.Y) or 0
-    end)
-    return math.clamp(y, 0, 64)
-end
 
 local Window = {}
 Window.__index = Window
@@ -3147,24 +3117,21 @@ function Window.new(ctx, opts)
     }, parent)
     ctx.Cleanup:AddInstance(gui)
 
-    local topInset = _getMobileTopInset()
     local scaleRoot = ui.Create("Frame", {
         Name = "ScaleRoot",
-        Size = UDim2.new(1, 0, 1, -topInset),
-        Position = UDim2.fromOffset(0, topInset),
+        Size = UDim2.new(1, 0, 1, 0),
         BackgroundTransparency = 1,
     }, gui)
 
     -- Default scale: Auto (Device Fit) untuk mobile agar pas di layar, 1.15 untuk PC
     local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
     local isMobileDevice = (UIS.TouchEnabled and not UIS.KeyboardEnabled) or vp.X < 900 or vp.Y < 600
-    local availY = math.max(vp.Y - topInset, 240)
 
     local initScale = tonumber(dpiCfg.Scale)
     if not initScale or dpiCfg.Mode == "Auto (Device Fit)" or (isMobileDevice and initScale > 0.85) then
-        local sx = (vp.X * 0.92) / math.max(baseSize.X.Offset, 1)
-        local sy = (availY * 0.92) / math.max(baseSize.Y.Offset, 1)
-        initScale = math.clamp(math.min(sx, sy), 0.50, 1.15)
+        local sx = (vp.X * 0.90) / math.max(baseSize.X.Offset, 1)
+        local sy = (vp.Y * 0.88) / math.max(baseSize.Y.Offset, 1)
+        initScale = math.clamp(math.min(sx, sy), 0.55, 1.15)
         initScale = math.floor(initScale * 20 + 0.5) / 20
         dpiCfg.Scale = initScale
         dpiCfg.Mode = "Auto (Device Fit)"
@@ -3208,7 +3175,6 @@ function Window.new(ctx, opts)
         Position = UDim2.fromOffset(10, 10),
         BackgroundColor3 = T.Surface,
         BorderSizePixel = 0,
-        ClipsDescendants = true,
         ZIndex = 4,
     }, main)
     ui.Corner(sidebar, 12)
@@ -3220,7 +3186,6 @@ function Window.new(ctx, opts)
         Size = UDim2.new(1, -16, 0, 44),
         Position = UDim2.fromOffset(8, 8),
         BackgroundTransparency = 1,
-        ClipsDescendants = true,
         ZIndex = 5,
     }, sidebar)
 
@@ -3255,14 +3220,12 @@ function Window.new(ctx, opts)
         TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
         Text = 'dwag<font color="#FF3048">community</font>',
         Visible = not dpiCfg.CompactMobile,
         ZIndex = 6,
     }, brandBox)
 
     local brandSub = ui.Create("TextLabel", {
-        Name = "Subtitle",
         Size = UDim2.new(1, -36, 0, 13),
         Position = UDim2.fromOffset(35, 23),
         BackgroundTransparency = 1,
@@ -3270,12 +3233,10 @@ function Window.new(ctx, opts)
         TextSize = 10,
         TextColor3 = T.TextMuted,
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-        Text = (opts.Subtitle and tostring(opts.Subtitle) ~= "") and tostring(opts.Subtitle) or "presented by val",
+        Text = "Obsidian Red Luxe",
         Visible = not dpiCfg.CompactMobile,
         ZIndex = 6,
     }, brandBox)
-    self.BrandSub = brandSub
 
     -- Sidebar Navigation List (compact 29px rows -> ALL 11 tabs fit cleanly with ZERO clipping!)
     local tabScroll = ui.Create("ScrollingFrame", {
@@ -3339,7 +3300,6 @@ function Window.new(ctx, opts)
         TextSize = 10,
         TextColor3 = T.TextMuted,
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
         Text = "Online · v7.2",
         ZIndex = 6,
     }, statusCard)
@@ -3361,27 +3321,25 @@ function Window.new(ctx, opts)
         Size = UDim2.new(1, 0, 0, 44),
         BackgroundColor3 = T.Surface,
         BorderSizePixel = 0,
-        ClipsDescendants = true,
         ZIndex = 6,
     }, rightHost)
     ui.Corner(header, 11)
     ui.Stroke(header, Color3.fromRGB(255, 255, 255), 1, 0.93)
 
     local activeTabTitle = ui.Create("TextLabel", {
-        Size = UDim2.new(1, -268, 0, 19),
+        Size = UDim2.new(0.45, 0, 0, 19),
         Position = UDim2.fromOffset(14, 5),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamBold,
         TextSize = 15,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
         Text = "Main",
         ZIndex = 7,
     }, header)
 
     local activeTabDesc = ui.Create("TextLabel", {
-        Size = UDim2.new(1, -268, 0, 14),
+        Size = UDim2.new(0.48, 0, 0, 14),
         Position = UDim2.fromOffset(14, 24),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
@@ -3429,7 +3387,6 @@ function Window.new(ctx, opts)
         _tabs           = {},
         _active         = nil,
         _dpiCfg         = dpiCfg,
-        _defaultSize    = baseSize,
         _baseSize       = baseSize,
         _onVisChanged   = opts.OnVisibilityChanged,
         _resolveIcon    = opts.ResolveIcon,
@@ -3495,11 +3452,8 @@ function Window.new(ctx, opts)
     }, rightHost)
     self.PageHost = pageHost
 
-    local _lockMobile = _isMobile or (dpiCfg.LockMobileDrag == true)
-
-    -- Drag Window via Command Bar (dikunci untuk mobile agar tidak tergeser tidak sengaja)
+    -- Drag Window via Command Bar
     header.InputBegan:Connect(function(input)
-        if _lockMobile then return end
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             local startPos = input.Position
             local startFrame = shadowHost.Position
@@ -3514,7 +3468,6 @@ function Window.new(ctx, opts)
 
     -- Resize Grip (inset softly inside rounded bottom-right corner)
     local grip = ui.Create("TextButton", {
-        Name = "ResizeGrip",
         Size = UDim2.fromOffset(16, 16),
         Position = UDim2.new(1, -18, 1, -18),
         BackgroundTransparency = 1,
@@ -3523,12 +3476,9 @@ function Window.new(ctx, opts)
         TextSize = 10,
         TextColor3 = T.TextMuted,
         AutoButtonColor = false,
-        Visible = not _lockMobile,
         ZIndex = 20,
     }, main)
-    self.ResizeGrip = grip
     grip.InputBegan:Connect(function(input)
-        if _lockMobile then return end
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             local startPos = input.Position
             local startSize = shadowHost.Size
@@ -3537,19 +3487,16 @@ function Window.new(ctx, opts)
                 local delta = (m.Position - startPos) / sc
                 local nw = math.clamp(startSize.X.Offset + delta.X, 660, 1200)
                 local nh = math.clamp(startSize.Y.Offset + delta.Y, 420, 820)
-                local nextSz = UDim2.fromOffset(nw, nh)
-                shadowHost.Size = nextSz
-                self._baseSize = nextSz
+                shadowHost.Size = UDim2.fromOffset(nw, nh)
             end)
         end
     end)
 
-    -- Floating Bubble Launcher (dikunci di pojok kiri bawah untuk player mobile)
+    -- Floating Bubble Launcher
     local launcher = ui.Create("TextButton", {
         Name = "ObsidianLauncher",
         Size = UDim2.fromOffset(44, 44),
-        AnchorPoint = _lockMobile and Vector2.new(0, 1) or Vector2.new(0, 0),
-        Position = _lockMobile and UDim2.new(0, 16, 1, -18) or UDim2.new(0, 18, 0.5, -22),
+        Position = UDim2.new(0, 18, 0.5, -22),
         BackgroundColor3 = T.Background,
         BorderSizePixel = 0,
         Text = "",
@@ -3593,7 +3540,6 @@ function Window.new(ctx, opts)
 
     local movedLauncher = false
     launcher.InputBegan:Connect(function(input)
-        if _lockMobile then return end
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             movedLauncher = false
             local startPos = input.Position
@@ -3684,14 +3630,8 @@ end
 
 function Window:ComputeAutoScale()
     local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-    local topInset = _getMobileTopInset()
-    if self.ScaleRoot then
-        self.ScaleRoot.Size = UDim2.new(1, 0, 1, -topInset)
-        self.ScaleRoot.Position = UDim2.fromOffset(0, topInset)
-    end
-    local availY = math.max(vp.Y - topInset, 240)
-    local sx = (vp.X * 0.92) / math.max(self._baseSize.X.Offset, 1)
-    local sy = (availY * 0.92) / math.max(self._baseSize.Y.Offset, 1)
+    local sx = (vp.X * 0.90) / math.max(self._baseSize.X.Offset, 1)
+    local sy = (vp.Y * 0.88) / math.max(self._baseSize.Y.Offset, 1)
     local raw = math.clamp(math.min(sx, sy), 0.50, 1.15)
     return math.floor(raw * 20 + 0.5) / 20
 end
@@ -3722,30 +3662,11 @@ function Window:SetCompactMode(isCompact)
     end
 end
 
-function Window:SetSize(w, h)
-    local nw = math.clamp(tonumber(w) or 800, 660, 1200)
-    local nh = math.clamp(tonumber(h) or 504, 420, 820)
-    local sz = UDim2.fromOffset(nw, nh)
-    self._baseSize = sz
-    if self.ShadowHost then
-        self.ShadowHost.Size = sz
-    end
-end
-
-function Window:SetPosition(pxS, pxO, pyS, pyO)
-    if not self.ShadowHost then return end
-    local pos = UDim2.new(tonumber(pxS) or 0.5, tonumber(pxO) or 0, tonumber(pyS) or 0.5, tonumber(pyO) or 0)
-    self._savedPos = pos
-    self.ShadowHost.Position = pos
-end
-
 function Window:CenterWindow()
     local pos = UDim2.fromScale(0.5, 0.5)
-    local defSz = self._defaultSize or UDim2.fromOffset(800, 504)
     self.ShadowHost.AnchorPoint = Vector2.new(0.5, 0.5)
-    self._baseSize = defSz
     self._savedPos = pos
-    self._ctx.Animation.Tween(self.ShadowHost, { Size = defSz, Position = pos }, "Window")
+    self._ctx.Animation.Tween(self.ShadowHost, { Size = self._baseSize, Position = pos }, "Window")
 end
 
 function Window:Open()
