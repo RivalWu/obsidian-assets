@@ -9,6 +9,32 @@ do
     local KEY_FILE    = "dwagcommunity_flowauth_key.txt"
     local PEND_FILE   = "dwagcommunity_flowauth_pending.txt"
 
+    -- Prevent overlapping duplicate executions while downloading / authenticating
+    do
+        local g = (type(getgenv) == "function" and getgenv()) or _G
+        local nowClk = os.clock()
+        if g.__dwag_loader_busy and (nowClk - (g.__dwag_loader_busy_at or 0)) < 45 then
+            pcall(function()
+                warn("[dwagcommunity] Loader is already running. Please wait...")
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = "dwagcommunity",
+                    Text = "Loader is already running, please wait...",
+                    Duration = 4,
+                })
+            end)
+            return
+        end
+        g.__dwag_loader_busy = true
+        g.__dwag_loader_busy_at = nowClk
+    end
+
+    local function releaseLoaderLock()
+        pcall(function()
+            local g = (type(getgenv) == "function" and getgenv()) or _G
+            g.__dwag_loader_busy = false
+        end)
+    end
+
     local function trim(s)
         if type(s) ~= "string" then return "" end
         return (s:gsub("^%s+", ""):gsub("%s+$", ""))
@@ -58,27 +84,71 @@ do
         local tries = attempts or 3
         local reqFn = http_request or request or (http and http.request) or (syn and syn.request)
         local lastErr = "HTTP failed"
+        local hasSpawn = (type(task) == "table" and type(task.spawn) == "function" and type(task.wait) == "function")
         for i = 1, tries do
-            local okG, body = pcall(function() return game:HttpGet(url) end)
-            if okG and type(body) == "string" and #body > 0 then
-                return true, body
-            elseif not okG then
-                lastErr = tostring(body)
-            end
-            if type(reqFn) == "function" then
-                local okR, res = pcall(reqFn, { Url = url, Method = "GET", Headers = { ["User-Agent"] = "Roblox/WinInet" } })
-                if okR and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
-                    local sc = tonumber(res.StatusCode or res.status or 200)
-                    if not sc or (sc >= 200 and sc < 300) then
-                        return true, res.Body
+            if hasSpawn and type(reqFn) == "function" then
+                -- Parallel race: launch executor request() and game:HttpGet() together so a hanging HttpGet never stalls the loader
+                local doneFlag, winnerBody, errMsg = false, nil, nil
+                local function finish(ok, body, err)
+                    if doneFlag then return end
+                    if ok and type(body) == "string" and #body > 0 then
+                        doneFlag = true
+                        winnerBody = body
+                    elseif err then
+                        errMsg = err
                     end
-                    lastErr = "HTTP " .. tostring(sc)
-                elseif not okR then
-                    lastErr = tostring(res)
+                end
+                task.spawn(function()
+                    local okR, res = pcall(reqFn, { Url = url, Method = "GET", Headers = { ["User-Agent"] = "Roblox/WinInet" } })
+                    if okR and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
+                        local sc = tonumber(res.StatusCode or res.status or 200)
+                        if not sc or (sc >= 200 and sc < 300) then
+                            finish(true, res.Body)
+                        else
+                            finish(false, nil, "HTTP " .. tostring(sc))
+                        end
+                    elseif not okR then
+                        finish(false, nil, tostring(res))
+                    end
+                end)
+                task.spawn(function()
+                    local okG, body = pcall(function() return game:HttpGet(url) end)
+                    if okG and type(body) == "string" and #body > 0 then
+                        finish(true, body)
+                    elseif not okG then
+                        finish(false, nil, tostring(body))
+                    end
+                end)
+                local deadline = os.clock() + 12
+                while not doneFlag and os.clock() < deadline do
+                    task.wait(0.05)
+                end
+                if doneFlag and type(winnerBody) == "string" and #winnerBody > 0 then
+                    return true, winnerBody
+                end
+                lastErr = errMsg or "Request timed out"
+            else
+                if type(reqFn) == "function" then
+                    local okR, res = pcall(reqFn, { Url = url, Method = "GET", Headers = { ["User-Agent"] = "Roblox/WinInet" } })
+                    if okR and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
+                        local sc = tonumber(res.StatusCode or res.status or 200)
+                        if not sc or (sc >= 200 and sc < 300) then
+                            return true, res.Body
+                        end
+                        lastErr = "HTTP " .. tostring(sc)
+                    elseif not okR then
+                        lastErr = tostring(res)
+                    end
+                end
+                local okG, body = pcall(function() return game:HttpGet(url) end)
+                if okG and type(body) == "string" and #body > 0 then
+                    return true, body
+                elseif not okG then
+                    lastErr = tostring(body)
                 end
             end
             if i < tries then
-                pcall(function() task.wait(0.6 * i) end)
+                pcall(function() task.wait(0.5 * i) end)
             end
         end
         return false, lastErr
@@ -94,12 +164,12 @@ do
         local okFetch, src = httpGetWithRetry(LOADER_URL, 3)
         if not okFetch or type(src) ~= "string" or src == "" then
             safeDelete(PEND_FILE)
-            return false, "Gagal mengunduh loader FlowAuth (" .. tostring(src) .. ")"
+            return false, "Failed to download FlowAuth loader (" .. tostring(src) .. ")"
         end
         local fn, compErr = loadstring(src)
         if type(fn) ~= "function" then
             safeDelete(PEND_FILE)
-            return false, "Gagal compile loader: " .. tostring(compErr)
+            return false, "Failed to compile loader: " .. tostring(compErr)
         end
         local okRun, runErr = pcall(fn, key)
         if not okRun then
@@ -154,11 +224,11 @@ do
     end
     if envKey ~= "" and #envKey <= 512 then
         local okRun = runFlowAuthProject(envKey)
-        if okRun then return end
+        if okRun then releaseLoaderLock(); return end
     end
 
-    -- 2. Cek key tersimpan: JANGAN hapus key hanya karena pending tertinggal saat user keluar/putus di tengah loading!
-    -- KEY_FILE hanya dihapus bila server FlowAuth secara eksplisit menolak key (invalid/expired/revoked/banned/hwid).
+    -- 2. Check saved key directly without clearing on pending markers
+    -- KEY_FILE is only cleared when FlowAuth explicitly rejects the key (invalid/expired/revoked/banned/hwid).
     local expiredNotice = false
     local networkErrNotice = nil
     local rawPend = safeRead(PEND_FILE)
@@ -168,12 +238,12 @@ do
     local savedKey = safeRead(KEY_FILE)
     if (not forceReset) and savedKey ~= "" and #savedKey >= 6 and #savedKey <= 512 then
         local okRun, runErr = runFlowAuthProject(savedKey, "1|" .. tostring(nowSec()))
-        if okRun then return end
+        if okRun then releaseLoaderLock(); return end
         local eLow = tostring(runErr or ""):lower()
         if isExplicitAuthReject(runErr) or eLow:find("hwid") then
             expiredNotice = true
         else
-            networkErrNotice = tostring(runErr or "Koneksi / compile gagal")
+            networkErrNotice = tostring(runErr or "Connection / compile failed")
         end
     end
 
@@ -237,7 +307,7 @@ do
         local lp = Players.LocalPlayer or Players.PlayerAdded:Wait()
         targetParent = lp and (lp:FindFirstChildOfClass("PlayerGui") or lp:WaitForChild("PlayerGui", 10))
     end
-    if not targetParent then return end
+    if not targetParent then releaseLoaderLock(); return end
 
     local gui = make("ScreenGui", {
         Name = "RobloxGuiPrompt_" .. tostring(math.random(1000, 9999)),
@@ -541,12 +611,12 @@ do
     end
 
     if resetNotice then
-        setStatus("Key lama di-reset! Masukkan key baru (Free / Lifetime).", THEME.Success)
+        setStatus("Previous key cleared! Enter a new key (Free / Lifetime).", THEME.Success)
     elseif expiredNotice then
-        setStatus("Key tersimpan expired / tidak valid. Ambil key baru.", THEME.AccentHi)
+        setStatus("Saved key is expired or invalid. Please get a new key.", THEME.AccentHi)
     elseif networkErrNotice then
         input.Text = savedKey
-        setStatus("Koneksi/FlowAuth gagal (tap REDEEM): " .. networkErrNotice:sub(1, 36), THEME.Warning)
+        setStatus("Connection/FlowAuth failed (tap REDEEM): " .. networkErrNotice:sub(1, 36), THEME.Warning)
     end
 
     local btn = make("TextButton", {
@@ -663,6 +733,7 @@ do
     local isBusy = false
 
     local function closeGui()
+        releaseLoaderLock()
         for _, conn in ipairs(connections) do
             if conn.Connected then pcall(function() conn:Disconnect() end) end
         end
@@ -751,7 +822,7 @@ do
                 Duration = 7,
             })
         end)
-        setStatus("Link tersalin! Buka browser untuk klaim key.", THEME.Success)
+        setStatus("Link copied! Open your browser to claim a key.", THEME.Success)
     end)
 
     resetKeyBtn.MouseButton1Click:Connect(function()
@@ -767,35 +838,35 @@ do
         end)
         input.Text = ""
         savedKey = ""
-        setStatus("Key tersimpan & auto-load berhasil dihapus! Masukkan key baru.", THEME.Success)
+        setStatus("Saved key cleared! Please enter a new key.", THEME.Success)
     end)
 
     local function submitNow()
         if isBusy then return end
         local k = trim(input.Text)
         if k == "" then
-            setStatus("Masukkan access key terlebih dahulu.", THEME.Warning)
+            setStatus("Please enter an access key first.", THEME.Warning)
             task.spawn(shakeInput)
             return
         end
         if #k > 512 then
-            setStatus("Key terlalu panjang (maks 512 karakter).", THEME.AccentHi)
+            setStatus("Key too long (max 512 characters).", THEME.AccentHi)
             task.spawn(shakeInput)
             return
         end
         isBusy = true
         btnLabel.Text = "VERIFYING..."
-        setStatus("Memverifikasi key ke FlowAuth...", THEME.Warning)
+        setStatus("Connecting & verifying key...", THEME.Warning)
         task.spawn(function()
             local okRun, errMsg = runFlowAuthProject(k)
             if okRun then
-                setStatus("Key diterima! Memuat script...", THEME.Success)
+                setStatus("Key accepted! Loading script...", THEME.Success)
                 task.wait(0.25)
                 closeGui()
             else
                 isBusy = false
                 btnLabel.Text = "REDEEM KEY"
-                setStatus("Key ditolak / expired: " .. tostring(errMsg):sub(1, 55), THEME.AccentHi)
+                setStatus("Key rejected / expired: " .. tostring(errMsg):sub(1, 55), THEME.AccentHi)
                 task.spawn(shakeInput)
             end
         end)
