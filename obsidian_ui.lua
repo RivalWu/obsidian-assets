@@ -1732,19 +1732,23 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
     local anim  = ctx.Animation
     local T     = theme.Tokens
 
-    local titleStr = tostring(opts.Name or opts.Title or "Checkbox")
+    local rawName  = tostring(opts.Name or opts.Title or "Checkbox")
+    local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Checkbox")
+    local descStr  = opts.Description or opts.Desc
+    local hasDesc  = (type(descStr) == "string" and descStr ~= "")
     local val      = (opts.Default == true) or (opts.CurrentValue == true)
+    local rowH     = hasDesc and 44 or 34
 
     local row = ui.Create("TextButton", {
-        Name = "Checkbox_" .. titleStr,
-        Size = UDim2.new(1, 0, 0, 34),
+        Name = "Checkbox_" .. rawName,
+        Size = UDim2.new(1, 0, 0, rowH),
         BackgroundColor3 = T.SurfaceHover,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         AutoButtonColor = false,
         Text = "",
     }, parent)
-    row:SetAttribute("SearchKey", titleStr)
+    row:SetAttribute("SearchKey", titleStr .. " " .. rawName .. (hasDesc and (" " .. tostring(descStr)) or ""))
     ui.Corner(row, 7)
     addBottomDivider(ui, row)
 
@@ -1767,8 +1771,8 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
     }, box)
 
     ui.Create("TextLabel", {
-        Size = UDim2.new(1, -40, 1, 0),
-        Position = UDim2.new(0, 34, 0, 0),
+        Size = UDim2.new(1, -40, 0, 18),
+        Position = UDim2.new(0, 34, 0, hasDesc and 5 or math.floor((rowH - 18) * 0.5)),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
         TextSize = 12,
@@ -1778,7 +1782,21 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
         Text = titleStr,
     }, row)
 
-    local obj = { Value = val }
+    if hasDesc then
+        ui.Create("TextLabel", {
+            Size = UDim2.new(1, -40, 0, 14),
+            Position = UDim2.new(0, 34, 0, 24),
+            BackgroundTransparency = 1,
+            Font = Enum.Font.Gotham,
+            TextSize = 10,
+            TextColor3 = T.TextMuted,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            Text = tostring(descStr),
+        }, row)
+    end
+
+    local obj = { Value = val, Row = row }
     local function paint(animated)
         anim.Tween(box, { BackgroundColor3 = val and T.Accent or Color3.fromRGB(16, 16, 19) }, animated and "Toggle" or 0)
         mark.Text = val and "✓" or ""
@@ -3367,10 +3385,29 @@ function Window.new(ctx, opts)
         ZIndex = 8,
     }, header)
     ui.Corner(searchBox, 99)
-    ui.Padding(searchBox, 0, 0, 12, 10)
+    ui.Padding(searchBox, 0, 0, 12, 24)
     local searchStroke = ui.Stroke(searchBox, Color3.fromRGB(255, 255, 255), 1, 0.93)
     searchBox.Focused:Connect(function() anim.Tween(searchStroke, { Color = T.Accent, Transparency = 0.30 }, "Hover") end)
     searchBox.FocusLost:Connect(function() anim.Tween(searchStroke, { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.93 }, "Hover") end)
+
+    local clearSearchBtn = ui.Create("TextButton", {
+        Name = "ClearSearchBtn",
+        Size = UDim2.fromOffset(18, 18),
+        Position = UDim2.new(1, -120, 0.5, -9),
+        BackgroundColor3 = Color3.fromRGB(34, 34, 40),
+        BorderSizePixel = 0,
+        Font = Enum.Font.GothamBold,
+        TextSize = 10,
+        TextColor3 = T.TextSecondary,
+        Text = "×",
+        AutoButtonColor = false,
+        Visible = false,
+        ZIndex = 10,
+    }, header)
+    ui.Corner(clearSearchBtn, 9)
+    clearSearchBtn.MouseButton1Click:Connect(function()
+        searchBox.Text = ""
+    end)
 
     local self = setmetatable({
         _ctx            = ctx,
@@ -3568,39 +3605,256 @@ function Window.new(ctx, opts)
         end)
     end
 
-    -- Live Search Filter
-    local function filterContainer(container, q)
-        if not container then return end
-        for _, child in ipairs(container:GetChildren()) do
-            if child:IsA("GuiObject") and child:GetAttribute("IsSection") then
-                local body = child:FindFirstChild("Body")
-                local anyVis = false
-                if body then
-                    for _, ctrl in ipairs(body:GetChildren()) do
-                        if ctrl:IsA("GuiObject") and not ctrl:IsA("UIListLayout") then
-                            local k = tostring(ctrl:GetAttribute("SearchKey") or ctrl.Name):lower()
-                            local match = (q == "" or k:find(q, 1, true) ~= nil)
-                            ctrl.Visible = match
-                            if match then anyVis = true end
+    -- Unified Global Search Page inside PageHost (shows all matching panels in one view)
+    local searchPage = ui.Create("ScrollingFrame", {
+        Name = "Page_GlobalSearch",
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 2,
+        ScrollBarImageColor3 = T.Accent,
+        CanvasSize = UDim2.new(0, 0, 0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        Visible = false,
+        ZIndex = 6,
+    }, pageHost)
+    theme:Bind(searchPage, "ScrollBarImageColor3", "Accent")
+    ui.Padding(searchPage, 0, 10, 0, 6)
+
+    local searchGrid = ui.Create("Frame", {
+        Name = "SearchGrid",
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1,
+    }, searchPage)
+
+    local searchLeftCol = ui.Create("Frame", {
+        Name = "SearchLeftCol",
+        Size = UDim2.new(0.5, -5, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        Position = UDim2.new(0, 0, 0, 0),
+        BackgroundTransparency = 1,
+    }, searchGrid)
+    ui.Create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, searchLeftCol)
+
+    local searchRightCol = ui.Create("Frame", {
+        Name = "SearchRightCol",
+        Size = UDim2.new(0.5, -5, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        Position = UDim2.new(0.5, 5, 0, 0),
+        BackgroundTransparency = 1,
+    }, searchGrid)
+    ui.Create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, searchRightCol)
+
+    local searchEmptyLbl = ui.Create("TextLabel", {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 13,
+        TextColor3 = T.TextMuted,
+        Text = "No matching features found across any tab.",
+        Visible = false,
+    }, searchPage)
+
+    local _origSearchSlots = {} -- [card] = { parent, layoutOrder, tab }
+
+    local function stampColumnOrder(col)
+        if not col or col:GetAttribute("_searchOrderStamped") then return end
+        col:SetAttribute("_searchOrderStamped", true)
+        for idx, ch in ipairs(col:GetChildren()) do
+            if ch:IsA("GuiObject") and not ch:IsA("UIListLayout") and not ch:IsA("UIPadding") then
+                ch.LayoutOrder = idx
+            end
+        end
+    end
+
+    local function attachSearchTabBadge(card, tabTitle)
+        local tag = card:FindFirstChild("_SearchOriginTag")
+        if not tag then
+            tag = ui.Create("Frame", {
+                Name = "_SearchOriginTag",
+                Size = UDim2.new(1, 0, 0, 18),
+                BackgroundColor3 = Color3.fromRGB(22, 16, 19),
+                BorderSizePixel = 0,
+                LayoutOrder = -1,
+            }, card)
+            local lbl = ui.Create("TextLabel", {
+                Name = "TagLbl",
+                Size = UDim2.new(1, -16, 1, 0),
+                Position = UDim2.fromOffset(10, 0),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBold,
+                TextSize = 9,
+                TextColor3 = T.AccentBright,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                Text = tostring(tabTitle):upper(),
+            }, tag)
+            theme:Bind(lbl, "TextColor3", "AccentBright")
+        else
+            local lbl = tag:FindFirstChild("TagLbl")
+            if lbl then lbl.Text = tostring(tabTitle):upper() end
+        end
+    end
+
+    local function restoreCardFromSearch(card, qReset)
+        local tag = card:FindFirstChild("_SearchOriginTag")
+        if tag then tag:Destroy() end
+        local slot = _origSearchSlots[card]
+        if slot then
+            if slot.parent and slot.parent.Parent then
+                card.Parent = slot.parent
+                card.LayoutOrder = slot.layoutOrder
+            end
+            _origSearchSlots[card] = nil
+        end
+        if qReset then
+            card.Visible = true
+            local body = card:FindFirstChild("Body")
+            if body then
+                for _, ctrl in ipairs(body:GetChildren()) do
+                    if ctrl:IsA("GuiObject") and not ctrl:IsA("UIListLayout") then
+                        ctrl.Visible = true
+                    end
+                end
+            end
+        end
+    end
+
+    local function cardMatchesQuery(card, q)
+        local body = card:FindFirstChild("Body")
+        local hdrAttr = card:GetAttribute("HeaderSearchKey")
+        local hdrKey = tostring(hdrAttr or card:GetAttribute("SearchKey") or card.Name):lower()
+        local hdrMatch = (hdrKey:find(q, 1, true) ~= nil)
+        local anyVis = false
+        if body then
+            for _, ctrl in ipairs(body:GetChildren()) do
+                if ctrl:IsA("GuiObject") and not ctrl:IsA("UIListLayout") then
+                    local k = tostring(ctrl:GetAttribute("SearchKey") or ctrl.Name):lower()
+                    local match = hdrMatch or (k:find(q, 1, true) ~= nil)
+                    ctrl.Visible = match
+                    if match then anyVis = true end
+                end
+            end
+        end
+        return hdrMatch or anyVis
+    end
+
+    local function restoreAllSearchCards()
+        local toRestore = {}
+        for card in pairs(_origSearchSlots) do
+            table.insert(toRestore, card)
+        end
+        for _, card in ipairs(toRestore) do
+            restoreCardFromSearch(card, true)
+        end
+        for _, t in ipairs(self._tabs) do
+            for _, col in ipairs({ t.LeftCol, t.RightCol, t.FullCol }) do
+                if col then
+                    for _, ch in ipairs(col:GetChildren()) do
+                        if ch:IsA("GuiObject") and ch:GetAttribute("IsSection") then
+                            restoreCardFromSearch(ch, true)
                         end
                     end
                 end
-                local secKey = tostring(child:GetAttribute("SearchKey") or ""):lower()
-                child.Visible = anyVis or (q ~= "" and secKey:find(q, 1, true) ~= nil) or (q == "")
             end
         end
     end
 
     local function applySearchFilter()
         local q = searchBox.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
-        local active = self._active
-        if not active then return end
-        filterContainer(active.LeftCol, q)
-        filterContainer(active.RightCol, q)
-        filterContainer(active.FullCol, q)
+        clearSearchBtn.Visible = (q ~= "")
+        self._searchActive = (q ~= "")
+
+        if q == "" then
+            restoreAllSearchCards()
+            searchPage.Visible = false
+            searchEmptyLbl.Visible = false
+            for _, t in ipairs(self._tabs) do
+                t.Page.Visible = (t == self._active)
+            end
+            if self._active then
+                self._activeTabTitle.Text = self._active.Title
+                self._activeTabDesc.Text = self._active.Description or "dwagcommunity — Obsidian Red Luxe"
+            end
+            return
+        end
+
+        -- Stamp original layout orders once before moving any cards
+        for _, t in ipairs(self._tabs) do
+            stampColumnOrder(t.LeftCol)
+            stampColumnOrder(t.RightCol)
+            stampColumnOrder(t.FullCol)
+            t.Page.Visible = false
+        end
+
+        -- Collect all sections in deterministic tab order (including ones already moved to SearchPage)
+        local orderedCards = {}
+        local seenCards = {}
+        for _, t in ipairs(self._tabs) do
+            for _, col in ipairs({ t.LeftCol, t.RightCol, t.FullCol }) do
+                if col then
+                    local kids = col:GetChildren()
+                    table.sort(kids, function(a, b)
+                        return (a:IsA("GuiObject") and a.LayoutOrder or 0) < (b:IsA("GuiObject") and b.LayoutOrder or 0)
+                    end)
+                    for _, ch in ipairs(kids) do
+                        if ch:IsA("GuiObject") and ch:GetAttribute("IsSection") and not seenCards[ch] then
+                            seenCards[ch] = true
+                            table.insert(orderedCards, { card = ch, parent = col, lo = ch.LayoutOrder, tab = t })
+                        end
+                    end
+                end
+            end
+        end
+        for card, slot in pairs(_origSearchSlots) do
+            if not seenCards[card] and slot and slot.tab then
+                seenCards[card] = true
+                table.insert(orderedCards, { card = card, parent = slot.parent, lo = slot.layoutOrder, tab = slot.tab })
+            end
+        end
+        table.sort(orderedCards, function(a, b)
+            local ai = table.find(self._tabs, a.tab) or 999
+            local bi = table.find(self._tabs, b.tab) or 999
+            if ai ~= bi then return ai < bi end
+            return (a.lo or 0) < (b.lo or 0)
+        end)
+
+        local matchIdx = 0
+        for _, entry in ipairs(orderedCards) do
+            local card = entry.card
+            if cardMatchesQuery(card, q) then
+                matchIdx = matchIdx + 1
+                if not _origSearchSlots[card] then
+                    _origSearchSlots[card] = { parent = entry.parent, layoutOrder = entry.lo, tab = entry.tab }
+                end
+                card.Visible = true
+                card.LayoutOrder = matchIdx
+                card.Parent = (matchIdx % 2 == 1) and searchLeftCol or searchRightCol
+                attachSearchTabBadge(card, entry.tab.Title)
+            else
+                restoreCardFromSearch(card, false)
+            end
+        end
+
+        searchEmptyLbl.Visible = (matchIdx == 0)
+        searchGrid.Visible = (matchIdx > 0)
+        searchPage.Visible = true
+        searchPage.CanvasPosition = Vector2.new(0, 0)
+        self._activeTabTitle.Text = "Search Results"
+        if matchIdx > 0 then
+            self._activeTabDesc.Text = string.format('Found %d matching features across all tabs for "%s"', matchIdx, searchBox.Text:gsub("^%s+", ""):gsub("%s+$", ""))
+        else
+            self._activeTabDesc.Text = string.format('No matches found across tabs for "%s"', searchBox.Text:gsub("^%s+", ""):gsub("%s+$", ""))
+        end
     end
     searchBox:GetPropertyChangedSignal("Text"):Connect(applySearchFilter)
     self._applySearchFilter = applySearchFilter
+    self._clearSearchAndSelect = function(targetTab)
+        if searchBox.Text ~= "" then
+            searchBox.Text = ""
+        end
+        self:_Select(targetTab)
+    end
 
     ctx.KeybindManager:SetMenuToggle(opts.MenuKeybind or "RightAlt", function()
         self:Toggle()
@@ -3904,7 +4158,13 @@ function Window:CreateTab(opts)
             anim.Tween(nameLbl, { Position = UDim2.new(0, 33, 0, 0), TextColor3 = T.TextSecondary }, "Hover")
         end
     end)
-    btn.MouseButton1Click:Connect(function() self:_Select(tab) end)
+    btn.MouseButton1Click:Connect(function()
+        if self._clearSearchAndSelect then
+            self._clearSearchAndSelect(tab)
+        else
+            self:_Select(tab)
+        end
+    end)
 
     table.insert(self._tabs, tab)
     if #self._tabs == 1 then self:_Select(tab) end
