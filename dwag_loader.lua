@@ -2,7 +2,6 @@ do
     if not game:IsLoaded() then
         pcall(function() game.Loaded:Wait() end)
     end
-    pcall(function() task.wait(0.35) end)
 
     local LOADER_URL  = "https://flowauth.net/v1/loaders/dwagcommunity_vd.lua"
     local GET_KEY_URL = "https://flowauth.net/reward/94322ab14131105e073c84ccdbb7fd01"
@@ -87,8 +86,8 @@ do
         local hasSpawn = (type(task) == "table" and type(task.spawn) == "function" and type(task.wait) == "function")
         for i = 1, tries do
             if hasSpawn and type(reqFn) == "function" then
-                -- Parallel race: launch executor request() and game:HttpGet() together so a hanging HttpGet never stalls the loader
-                local doneFlag, winnerBody, errMsg = false, nil, nil
+                -- Staggered race: try reqFn first (avoids double-hitting FlowAuth Free plan); fall back to game:HttpGet only if reqFn fails or stalls >1.5s
+                local doneFlag, winnerBody, errMsg, fallbackStarted = false, nil, nil, false
                 local function finish(ok, body, err)
                     if doneFlag then return end
                     if ok and type(body) == "string" and #body > 0 then
@@ -98,29 +97,38 @@ do
                         errMsg = err
                     end
                 end
+                local function startHttpGet()
+                    if doneFlag or fallbackStarted then return end
+                    fallbackStarted = true
+                    task.spawn(function()
+                        local okG, body = pcall(function() return game:HttpGet(url) end)
+                        if okG and type(body) == "string" and #body > 0 then
+                            finish(true, body)
+                        elseif not okG then
+                            finish(false, nil, tostring(body))
+                        end
+                    end)
+                end
                 task.spawn(function()
                     local okR, res = pcall(reqFn, { Url = url, Method = "GET", Headers = { ["User-Agent"] = "Roblox/WinInet" } })
                     if okR and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
                         local sc = tonumber(res.StatusCode or res.status or 200)
                         if not sc or (sc >= 200 and sc < 300) then
                             finish(true, res.Body)
-                        else
-                            finish(false, nil, "HTTP " .. tostring(sc))
+                            return
                         end
+                        finish(false, nil, "HTTP " .. tostring(sc))
                     elseif not okR then
                         finish(false, nil, tostring(res))
                     end
+                    startHttpGet()
                 end)
-                task.spawn(function()
-                    local okG, body = pcall(function() return game:HttpGet(url) end)
-                    if okG and type(body) == "string" and #body > 0 then
-                        finish(true, body)
-                    elseif not okG then
-                        finish(false, nil, tostring(body))
-                    end
-                end)
-                local deadline = os.clock() + 12
+                local startClk = os.clock()
+                local deadline = startClk + 12
                 while not doneFlag and os.clock() < deadline do
+                    if (not fallbackStarted) and (os.clock() - startClk) >= 1.5 then
+                        startHttpGet()
+                    end
                     task.wait(0.05)
                 end
                 if doneFlag and type(winnerBody) == "string" and #winnerBody > 0 then
