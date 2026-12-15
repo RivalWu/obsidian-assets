@@ -76,7 +76,7 @@ do
     local function isExplicitAuthReject(errMsg)
         local s = tostring(errMsg or ""):lower()
         return (s:find("invalid") or s:find("expired") or s:find("revoked")
-            or s:find("blacklist") or s:find("banned") or s:find("keyless")) and true or false
+            or s:find("blacklist") or s:find("banned")) and true or false
     end
 
     local function httpGetWithRetry(url, attempts)
@@ -163,11 +163,17 @@ do
     end
 
     local function runFlowAuthProject(key, nextPendStr)
-        safeWrite(KEY_FILE, key)
-        safeWrite(PEND_FILE, nextPendStr or ("1|" .. tostring(nowSec())))
+        key = trim(key)
+        if key ~= "" then
+            safeWrite(KEY_FILE, key)
+            safeWrite(PEND_FILE, nextPendStr or ("1|" .. tostring(nowSec())))
+        else
+            safeDelete(PEND_FILE)
+        end
         pcall(function()
-            if type(getgenv) == "function" then getgenv().script_key = key end
-            script_key = key
+            local keyVal = (key ~= "" and key or nil)
+            if type(getgenv) == "function" then getgenv().script_key = keyVal end
+            script_key = keyVal
         end)
         local okFetch, src = httpGetWithRetry(LOADER_URL, 3)
         if not okFetch or type(src) ~= "string" or src == "" then
@@ -179,12 +185,13 @@ do
             safeDelete(PEND_FILE)
             return false, "Failed to compile loader: " .. tostring(compErr)
         end
-        local okRun, runErr = pcall(fn, key)
+        local passArg = (key ~= "" and key or nil)
+        local okRun, runErr = pcall(fn, passArg)
         if not okRun then
             local errStr = tostring(runErr)
             if errStr:lower():find("hwid") then
                 pcall(function() task.wait(1.0) end)
-                local okRetry, retryErr = pcall(fn, key)
+                local okRetry, retryErr = pcall(fn, passArg)
                 if okRetry then
                     safeDelete(PEND_FILE)
                     return true, nil
@@ -192,7 +199,7 @@ do
                 errStr = tostring(retryErr)
             end
             safeDelete(PEND_FILE)
-            if isExplicitAuthReject(errStr) or errStr:lower():find("hwid") then
+            if key ~= "" and (isExplicitAuthReject(errStr) or errStr:lower():find("hwid")) then
                 safeDelete(KEY_FILE)
                 pcall(function()
                     if type(getgenv) == "function" then getgenv().script_key = nil end
@@ -235,7 +242,7 @@ do
         if okRun then releaseLoaderLock(); return end
     end
 
-    -- 2. Check saved key directly without clearing on pending markers
+    -- 2. Check saved key directly, or auto-probe Keyless mode when no key is available.
     -- KEY_FILE is only cleared when FlowAuth explicitly rejects the key (invalid/expired/revoked/banned/hwid).
     local expiredNotice = false
     local networkErrNotice = nil
@@ -250,8 +257,20 @@ do
         local eLow = tostring(runErr or ""):lower()
         if isExplicitAuthReject(runErr) or eLow:find("hwid") then
             expiredNotice = true
+            savedKey = ""
+            -- If FlowAuth switched to Keyless while user had an old expired key, still let them in automatically:
+            local okKeyless = runFlowAuthProject("")
+            if okKeyless then releaseLoaderLock(); return end
         else
             networkErrNotice = tostring(runErr or "Connection / compile failed")
+        end
+    elseif not forceReset then
+        -- Auto-detect Keyless mode from FlowAuth without popping up Key Box first:
+        local okKeyless, klErr = runFlowAuthProject("")
+        if okKeyless then releaseLoaderLock(); return end
+        local klLow = tostring(klErr or ""):lower()
+        if klLow:find("download") or klLow:find("timed out") or klLow:find("http") or klLow:find("compile") then
+            networkErrNotice = tostring(klErr)
         end
     end
 
