@@ -180,6 +180,14 @@ do
             safeDelete(PEND_FILE)
             return false, "Failed to download FlowAuth loader (" .. tostring(src) .. ")"
         end
+        if key == "" then
+            -- Bail out before executing FlowAuth runtime when Keyless is disabled so
+            -- non-keyed users open the Key Box immediately without triggering `premium_required`.
+            if src:find("local%s+keyless%s*=%s*false") or not src:find("local%s+keyless%s*=%s*true") then
+                safeDelete(PEND_FILE)
+                return false, "Key required"
+            end
+        end
         local fn, compErr = loadstring(src)
         if type(fn) ~= "function" then
             safeDelete(PEND_FILE)
@@ -189,15 +197,6 @@ do
         local okRun, runErr = pcall(fn, passArg)
         if not okRun then
             local errStr = tostring(runErr)
-            if errStr:lower():find("hwid") then
-                pcall(function() task.wait(1.0) end)
-                local okRetry, retryErr = pcall(fn, passArg)
-                if okRetry then
-                    safeDelete(PEND_FILE)
-                    return true, nil
-                end
-                errStr = tostring(retryErr)
-            end
             safeDelete(PEND_FILE)
             if key ~= "" and (isExplicitAuthReject(errStr) or errStr:lower():find("hwid")) then
                 safeDelete(KEY_FILE)
