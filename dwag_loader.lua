@@ -34,6 +34,63 @@ do
         end)
     end
 
+    local function freeLoaderBuffers()
+        pcall(function()
+            _G._bsdata0 = nil
+            if type(getgenv) == "function" then
+                local g = getgenv()
+                if type(g) == "table" then g._bsdata0 = nil end
+            end
+        end)
+    end
+
+    local function sweepScriptGarbage()
+        pcall(function()
+            local g = (type(getgenv) == "function" and getgenv()) or _G
+            local prevCleanup = (type(_G.__dwag_cleanup) == "function" and _G.__dwag_cleanup)
+                or (type(g) == "table" and type(g.__dwag_cleanup) == "function" and g.__dwag_cleanup)
+            if prevCleanup then pcall(prevCleanup) end
+            _G.__dwag_session_id = nil
+            if type(g) == "table" then g.__dwag_session_id = nil end
+        end)
+        freeLoaderBuffers()
+        pcall(function()
+            local clearDraw = cleardrawcache or (type(getgenv) == "function" and getgenv().cleardrawcache)
+            if type(clearDraw) == "function" then pcall(clearDraw) end
+        end)
+        local function isDwagName(n)
+            if type(n) ~= "string" then return false end
+            return n:sub(1, 4) == "Dwag" or n:sub(1, 4) == "dwag" or n == "CursorGui"
+        end
+        local containers = {}
+        pcall(function() if type(gethui) == "function" then local h = gethui(); if h then containers[#containers + 1] = h end end end)
+        pcall(function() local cg = game:GetService("CoreGui"); if cg then containers[#containers + 1] = cg end end)
+        pcall(function()
+            local lp = game:GetService("Players").LocalPlayer
+            local pg = lp and lp:FindFirstChildOfClass("PlayerGui")
+            if pg then containers[#containers + 1] = pg end
+        end)
+        for _, c in ipairs(containers) do
+            pcall(function()
+                for _, ch in ipairs(c:GetChildren()) do
+                    if isDwagName(ch.Name) then pcall(function() ch:Destroy() end) end
+                end
+            end)
+        end
+        pcall(function()
+            for _, ch in ipairs(workspace:GetChildren()) do
+                if isDwagName(ch.Name) then pcall(function() ch:Destroy() end) end
+            end
+        end)
+        pcall(function()
+            for _, ch in ipairs(game:GetService("Lighting"):GetChildren()) do
+                if isDwagName(ch.Name) then pcall(function() ch:Destroy() end) end
+            end
+        end)
+    end
+
+    sweepScriptGarbage()
+
     local function trim(s)
         if type(s) ~= "string" then return "" end
         return (s:gsub("^%s+", ""):gsub("%s+$", ""))
@@ -184,17 +241,21 @@ do
             -- Bail out before executing FlowAuth runtime when Keyless is disabled so
             -- non-keyed users open the Key Box immediately without triggering `premium_required`.
             if src:find("local%s+keyless%s*=%s*false") or not src:find("local%s+keyless%s*=%s*true") then
+                src = nil
                 safeDelete(PEND_FILE)
                 return false, "Key required"
             end
         end
         local fn, compErr = loadstring(src)
+        src = nil
         if type(fn) ~= "function" then
             safeDelete(PEND_FILE)
             return false, "Failed to compile loader: " .. tostring(compErr)
         end
         local passArg = (key ~= "" and key or nil)
         local okRun, runErr = pcall(fn, passArg)
+        fn = nil
+        freeLoaderBuffers()
         if not okRun then
             local errStr = tostring(runErr)
             safeDelete(PEND_FILE)
