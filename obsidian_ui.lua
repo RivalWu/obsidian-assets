@@ -3224,7 +3224,7 @@ function Window.new(ctx, opts)
     if opts.LogoAsset and tostring(opts.LogoAsset) ~= "" then
         ui.Create("ImageLabel", {
             Size = UDim2.fromOffset(24, 24),
-            Position = UDim2.fromOffset(6, 10),
+            Position = UDim2.fromOffset(4, 10),
             BackgroundTransparency = 1,
             Image = tostring(opts.LogoAsset),
             ScaleType = Enum.ScaleType.Fit,
@@ -3233,7 +3233,7 @@ function Window.new(ctx, opts)
     else
         ui.Create("TextLabel", {
             Size = UDim2.fromOffset(24, 24),
-            Position = UDim2.fromOffset(6, 10),
+            Position = UDim2.fromOffset(4, 10),
             BackgroundTransparency = 1,
             Font = Enum.Font.GothamBlack,
             TextSize = 18,
@@ -3244,12 +3244,13 @@ function Window.new(ctx, opts)
     end
 
     local brandTitle = ui.Create("TextLabel", {
-        Size = UDim2.new(1, -36, 0, 17),
-        Position = UDim2.fromOffset(35, 6),
+        Name = "BrandTitle",
+        Size = UDim2.new(1, -54, 0, 17),
+        Position = UDim2.fromOffset(32, 6),
         BackgroundTransparency = 1,
         RichText = true,
         Font = Enum.Font.GothamBold,
-        TextSize = 13,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = 'dwag<font color="#FF3048">community</font>',
@@ -3258,8 +3259,9 @@ function Window.new(ctx, opts)
     }, brandBox)
 
     local brandSub = ui.Create("TextLabel", {
-        Size = UDim2.new(1, -36, 0, 13),
-        Position = UDim2.fromOffset(35, 23),
+        Name = "BrandSub",
+        Size = UDim2.new(1, -54, 0, 13),
+        Position = UDim2.fromOffset(32, 23),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
         TextSize = 10,
@@ -3269,6 +3271,95 @@ function Window.new(ctx, opts)
         Visible = not dpiCfg.CompactMobile,
         ZIndex = 6,
     }, brandBox)
+
+    local discordBtn = ui.Create("TextButton", {
+        Name = "DiscordInviteBtn",
+        Size = UDim2.fromOffset(20, 20),
+        Position = UDim2.new(1, -20, 0, 5),
+        BackgroundColor3 = Color3.fromRGB(24, 24, 34),
+        BackgroundTransparency = 0.15,
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+        Text = "",
+        Visible = not dpiCfg.CompactMobile,
+        ZIndex = 7,
+    }, brandBox)
+    ui.Corner(discordBtn, 6)
+    local discordStroke = ui.Stroke(discordBtn, Color3.fromRGB(88, 101, 242), 1, 0.45)
+
+    local dcGlyph = ui.Create("Frame", {
+        Size = UDim2.fromOffset(12, 10),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        BackgroundTransparency = 1,
+        ZIndex = 8,
+    }, discordBtn)
+    local dcBody = ui.Create("Frame", {
+        Size = UDim2.fromOffset(12, 8),
+        Position = UDim2.fromOffset(0, 1),
+        BackgroundColor3 = Color3.fromRGB(126, 138, 255),
+        BorderSizePixel = 0,
+        ZIndex = 8,
+    }, dcGlyph)
+    ui.Corner(dcBody, 4)
+    local dcEarL = ui.Create("Frame", {
+        Size = UDim2.fromOffset(3, 3),
+        Position = UDim2.fromOffset(1, 0),
+        BackgroundColor3 = Color3.fromRGB(126, 138, 255),
+        BorderSizePixel = 0,
+        ZIndex = 8,
+    }, dcGlyph)
+    ui.Corner(dcEarL, 1)
+    local dcEarR = ui.Create("Frame", {
+        Size = UDim2.fromOffset(3, 3),
+        Position = UDim2.fromOffset(8, 0),
+        BackgroundColor3 = Color3.fromRGB(126, 138, 255),
+        BorderSizePixel = 0,
+        ZIndex = 8,
+    }, dcGlyph)
+    ui.Corner(dcEarR, 1)
+    for _, ex in ipairs({3, 7}) do
+        local eye = ui.Create("Frame", {
+            Size = UDim2.fromOffset(2, 3),
+            Position = UDim2.fromOffset(ex, 3),
+            BackgroundColor3 = Color3.fromRGB(18, 18, 24),
+            BorderSizePixel = 0,
+            ZIndex = 9,
+        }, dcBody)
+        ui.Corner(eye, 1)
+    end
+    local dcNotch = ui.Create("Frame", {
+        Size = UDim2.fromOffset(4, 2),
+        Position = UDim2.fromOffset(4, 7),
+        BackgroundColor3 = Color3.fromRGB(18, 18, 24),
+        BorderSizePixel = 0,
+        ZIndex = 9,
+    }, dcBody)
+    discordBtn.MouseEnter:Connect(function()
+        anim.Tween(discordBtn, { BackgroundColor3 = Color3.fromRGB(88, 101, 242), BackgroundTransparency = 0.05 }, "Hover")
+        anim.Tween(discordStroke, { Transparency = 0.1 }, "Hover")
+        for _, p in ipairs({dcBody, dcEarL, dcEarR}) do
+            p.BackgroundColor3 = Color3.new(1, 1, 1)
+        end
+    end)
+    discordBtn.MouseLeave:Connect(function()
+        anim.Tween(discordBtn, { BackgroundColor3 = Color3.fromRGB(24, 24, 34), BackgroundTransparency = 0.15 }, "Hover")
+        anim.Tween(discordStroke, { Transparency = 0.45 }, "Hover")
+        for _, p in ipairs({dcBody, dcEarL, dcEarR}) do
+            p.BackgroundColor3 = Color3.fromRGB(126, 138, 255)
+        end
+    end)
+    discordBtn.MouseButton1Click:Connect(function()
+        local copyFn = setclipboard or toclipboard or set_clipboard
+        if type(copyFn) == "function" then
+            pcall(copyFn, "https://discord.gg/X2drRQh6gn")
+        end
+        if ctx.Notification and ctx.Notification.Notify then
+            pcall(function()
+                ctx.Notification:Notify({ Title = "Discord", Content = "Invite link copied: https://discord.gg/X2drRQh6gn", Duration = 3 })
+            end)
+        end
+    end)
 
     -- Sidebar Navigation List (compact 29px rows -> ALL 11 tabs fit cleanly with ZERO clipping!)
     local tabScroll = ui.Create("ScrollingFrame", {
@@ -3445,6 +3536,7 @@ function Window.new(ctx, opts)
         _activeTabDesc  = activeTabDesc,
         _brandTitle     = brandTitle,
         _brandSub       = brandSub,
+        _discordBtn     = discordBtn,
         _statusCard     = statusCard,
         _savedPos       = shadowHost.Position,
     }, Window)
@@ -3919,6 +4011,7 @@ function Window:SetCompactMode(isCompact)
     anim.Tween(self.RightHost, { Size = UDim2.new(1, -(sideW + 30), 1, -20), Position = UDim2.fromOffset(sideW + 20, 10) }, "Tab")
     self._brandTitle.Visible = not isCompact
     self._brandSub.Visible = not isCompact
+    if self._discordBtn then self._discordBtn.Visible = not isCompact end
     self._statusCard.Visible = not isCompact
     if self._compactBtn then
         local T = self._ctx.ThemeManager.Tokens
