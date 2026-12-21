@@ -1216,6 +1216,10 @@ end
 -- FULL COLOR PICKER POPUP (SV Square + Hue Bar + HEX + RGB + Presets + Reset)
 --============================================================
 local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor, defaultColor, onSelect)
+    if windowObj._activePopup and windowObj._activePopupOwner == anchorInst and windowObj._closeActivePopup then
+        windowObj:_closeActivePopup()
+        return
+    end
     if windowObj._closeActivePopup then windowObj:_closeActivePopup() end
 
     local ui    = ctx.Backend.Instance
@@ -1232,7 +1236,7 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
     local winW = win.AbsoluteSize.X / sc
     local winH = win.AbsoluteSize.Y / sc
 
-    local pw, ph = 242, 272
+    local pw, ph = 246, 286
     local px = math.clamp(abs.X + ancW - pw, 10, math.max(10, winW - pw - 10))
     local py = abs.Y + ancH + 6
     if py + ph > winH - 10 then
@@ -1248,30 +1252,30 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         Position = UDim2.fromOffset(px, py),
         BackgroundColor3 = Color3.fromRGB(11, 11, 13),
         BorderSizePixel = 0,
-        ZIndex = 150,
+        ZIndex = 160,
         ClipsDescendants = true,
     }, win)
-    ui.Corner(popup, 10)
-    ui.Stroke(popup, T.Accent, 1.2, 0.35)
+    ui.Corner(popup, 8)
+    ui.Stroke(popup, T.Accent, 1.1, 0.35)
 
     local svBox = ui.Create("TextButton", {
-        Size = UDim2.fromOffset(pw - 20, 120),
+        Size = UDim2.fromOffset(pw - 20, 116),
         Position = UDim2.fromOffset(10, 10),
         BackgroundColor3 = Color3.fromHSV(h, 1, 1),
         BorderSizePixel = 0,
         AutoButtonColor = false,
         Text = "",
-        ZIndex = 151,
+        ZIndex = 161,
         ClipsDescendants = true,
     }, popup)
-    ui.Corner(svBox, 7)
+    ui.Corner(svBox, 6)
     ui.Stroke(svBox, T.BorderSubtle, 1, 0.90)
 
     local whiteLayer = ui.Create("Frame", {
         Size = UDim2.new(1, 0, 1, 0),
         BackgroundColor3 = Color3.new(1, 1, 1),
         BorderSizePixel = 0,
-        ZIndex = 152,
+        ZIndex = 162,
     }, svBox)
     local wg = Instance.new("UIGradient")
     wg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
@@ -1281,7 +1285,7 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         Size = UDim2.new(1, 0, 1, 0),
         BackgroundColor3 = Color3.new(0, 0, 0),
         BorderSizePixel = 0,
-        ZIndex = 153,
+        ZIndex = 163,
     }, svBox)
     local bg = Instance.new("UIGradient")
     bg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
@@ -1294,21 +1298,21 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         Position = UDim2.new(s, 0, 1 - v, 0),
         BackgroundColor3 = Color3.new(1, 1, 1),
         BorderSizePixel = 0,
-        ZIndex = 155,
+        ZIndex = 165,
     }, svBox)
     ui.Corner(svKnob, 6)
     ui.Stroke(svKnob, Color3.new(0, 0, 0), 1.5, 0.15)
 
     local hueBar = ui.Create("TextButton", {
-        Size = UDim2.fromOffset(pw - 20, 14),
-        Position = UDim2.fromOffset(10, 138),
+        Size = UDim2.fromOffset(pw - 20, 13),
+        Position = UDim2.fromOffset(10, 133),
         BackgroundColor3 = Color3.new(1, 1, 1),
         BorderSizePixel = 0,
         AutoButtonColor = false,
         Text = "",
-        ZIndex = 151,
+        ZIndex = 161,
     }, popup)
-    ui.Corner(hueBar, 7)
+    ui.Corner(hueBar, 6)
     local hg = Instance.new("UIGradient")
     hg.Color = ColorSequence.new({
         ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 0, 0)),
@@ -1322,29 +1326,57 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
     hg.Parent = hueBar
 
     local hueKnob = ui.Create("Frame", {
-        Size = UDim2.fromOffset(12, 16),
+        Size = UDim2.fromOffset(10, 15),
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.new(h, 0, 0.5, 0),
         BackgroundColor3 = T.TextPrimary,
         BorderSizePixel = 0,
-        ZIndex = 154,
+        ZIndex = 164,
     }, hueBar)
     ui.Corner(hueKnob, 4)
     ui.Stroke(hueKnob, Color3.new(0, 0, 0), 1, 0.2)
 
+    local valBar = ui.Create("TextButton", {
+        Size = UDim2.fromOffset(pw - 20, 13),
+        Position = UDim2.fromOffset(10, 152),
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+        Text = "",
+        ZIndex = 161,
+    }, popup)
+    ui.Corner(valBar, 6)
+    local vg = Instance.new("UIGradient")
+    vg.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.new(0, 0, 0)),
+        ColorSequenceKeypoint.new(1, Color3.fromHSV(h, s, 1)),
+    })
+    vg.Parent = valBar
+
+    local valKnob = ui.Create("Frame", {
+        Size = UDim2.fromOffset(10, 15),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(v, 0, 0.5, 0),
+        BackgroundColor3 = T.TextPrimary,
+        BorderSizePixel = 0,
+        ZIndex = 164,
+    }, valBar)
+    ui.Corner(valKnob, 4)
+    ui.Stroke(valKnob, Color3.new(0, 0, 0), 1, 0.2)
+
     local preview = ui.Create("Frame", {
         Size = UDim2.fromOffset(28, 26),
-        Position = UDim2.fromOffset(10, 160),
+        Position = UDim2.fromOffset(10, 173),
         BackgroundColor3 = Color3.fromHSV(h, s, v),
         BorderSizePixel = 0,
-        ZIndex = 151,
+        ZIndex = 161,
     }, popup)
     ui.Corner(preview, 6)
     ui.Stroke(preview, T.BorderSubtle, 1, 0.72)
 
     local hexBox = ui.Create("TextBox", {
-        Size = UDim2.fromOffset(88, 26),
-        Position = UDim2.fromOffset(44, 160),
+        Size = UDim2.fromOffset(90, 26),
+        Position = UDim2.fromOffset(44, 173),
         BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
         Font = Enum.Font.RobotoMono,
@@ -1352,21 +1384,21 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         TextColor3 = T.TextPrimary,
         Text = colorToHex(Color3.fromHSV(h, s, v)),
         ClearTextOnFocus = false,
-        ZIndex = 151,
+        ZIndex = 161,
     }, popup)
     ui.Corner(hexBox, 6)
     ui.Stroke(hexBox, T.BorderSubtle, 1, 0.90)
 
     local rgbLbl = ui.Create("TextLabel", {
         Size = UDim2.fromOffset(92, 26),
-        Position = UDim2.fromOffset(138, 160),
+        Position = UDim2.fromOffset(142, 173),
         BackgroundTransparency = 1,
         Font = Enum.Font.RobotoMono,
         TextSize = 11,
         TextColor3 = T.TextSecondary,
         TextXAlignment = Enum.TextXAlignment.Right,
         Text = "",
-        ZIndex = 151,
+        ZIndex = 161,
     }, popup)
 
     local function applyHSV(fire)
@@ -1374,6 +1406,11 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         svBox.BackgroundColor3 = Color3.fromHSV(h, 1, 1)
         svKnob.Position = UDim2.new(s, 0, 1 - v, 0)
         hueKnob.Position = UDim2.new(h, 0, 0.5, 0)
+        valKnob.Position = UDim2.new(v, 0, 0.5, 0)
+        vg.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.new(0, 0, 0)),
+            ColorSequenceKeypoint.new(1, Color3.fromHSV(h, s, 1)),
+        })
         preview.BackgroundColor3 = col
         hexBox.Text = colorToHex(col)
         rgbLbl.Text = string.format("%d,%d,%d",
@@ -1408,6 +1445,17 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         end
     end)
 
+    local function updateVal(pos)
+        v = math.clamp((pos.X - valBar.AbsolutePosition.X) / math.max(valBar.AbsoluteSize.X, 1), 0, 1)
+        applyHSV(true)
+    end
+    valBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            updateVal(input.Position)
+            inp:BeginDrag(function(m) updateVal(m.Position) end)
+        end
+    end)
+
     hexBox.FocusLost:Connect(function()
         local parsed = hexToColor(hexBox.Text)
         if parsed then
@@ -1430,9 +1478,9 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
     }
     local presetRow = ui.Create("Frame", {
         Size = UDim2.fromOffset(pw - 20, 22),
-        Position = UDim2.fromOffset(10, 195),
+        Position = UDim2.fromOffset(10, 208),
         BackgroundTransparency = 1,
-        ZIndex = 151,
+        ZIndex = 161,
     }, popup)
     ui.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, presetRow)
 
@@ -1443,7 +1491,7 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
             BorderSizePixel = 0,
             Text = "",
             AutoButtonColor = false,
-            ZIndex = 152,
+            ZIndex = 162,
         }, presetRow)
         ui.Corner(sw, 5)
         ui.Stroke(sw, T.BorderSubtle, 1, 0.72)
@@ -1454,8 +1502,8 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
     end
 
     local resetBtn = ui.Create("TextButton", {
-        Size = UDim2.fromOffset(136, 28),
-        Position = UDim2.fromOffset(10, 232),
+        Size = UDim2.fromOffset(138, 28),
+        Position = UDim2.fromOffset(10, 244),
         BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
         Font = Enum.Font.GothamSemibold,
@@ -1463,7 +1511,7 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         TextColor3 = T.TextPrimary,
         Text = "Reset Color",
         AutoButtonColor = false,
-        ZIndex = 152,
+        ZIndex = 162,
     }, popup)
     ui.Corner(resetBtn, 6)
     ui.Stroke(resetBtn, T.BorderSubtle, 1, 0.90)
@@ -1473,8 +1521,8 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
     end)
 
     local doneBtn = ui.Create("TextButton", {
-        Size = UDim2.fromOffset(78, 28),
-        Position = UDim2.fromOffset(154, 232),
+        Size = UDim2.fromOffset(80, 28),
+        Position = UDim2.fromOffset(156, 244),
         BackgroundColor3 = T.Accent,
         BorderSizePixel = 0,
         Font = Enum.Font.GothamBold,
@@ -1482,7 +1530,7 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         TextColor3 = T.TextPrimary,
         Text = "Done",
         AutoButtonColor = false,
-        ZIndex = 152,
+        ZIndex = 162,
     }, popup)
     ui.Corner(doneBtn, 6)
     doneBtn.MouseButton1Click:Connect(function()
@@ -1493,12 +1541,15 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
     anim.Tween(popup, { Size = UDim2.fromOffset(pw, ph) }, "Dropdown")
 
     windowObj._activePopup = popup
+    windowObj._activePopupOwner = anchorInst
     windowObj._closeActivePopup = function()
         if popup and popup.Parent then pcall(function() popup:Destroy() end) end
         windowObj._activePopup = nil
+        windowObj._activePopupOwner = nil
         windowObj._closeActivePopup = nil
     end
 end
+Controls.OpenColorPicker = openFullColorPickerPopup
 
 --============================================================
 -- INLINE KEYBIND BOX (sleek compact badge matching reference [ F1 ])
@@ -2041,15 +2092,30 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
         Text = tostring(selected),
     }, pill)
 
-    local arrow = ui.Create("TextLabel", {
-        Size = UDim2.fromOffset(18, 26),
-        Position = UDim2.new(1, -20, 0, 0),
+    local chevBox = ui.Create("Frame", {
+        Size = UDim2.fromOffset(16, 16),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(1, -12, 0.5, 0),
         BackgroundTransparency = 1,
-        Font = Enum.Font.GothamBold,
-        TextSize = 11,
-        TextColor3 = T.TextSecondary,
-        Text = "▾",
     }, pill)
+    local chevL1 = ui.Create("Frame", {
+        Size = UDim2.fromOffset(6, 1.8),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromOffset(6, 8),
+        BackgroundColor3 = T.TextSecondary,
+        BorderSizePixel = 0,
+        Rotation = 42,
+    }, chevBox)
+    ui.Corner(chevL1, 1)
+    local chevL2 = ui.Create("Frame", {
+        Size = UDim2.fromOffset(6, 1.8),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromOffset(10, 8),
+        BackgroundColor3 = T.TextSecondary,
+        BorderSizePixel = 0,
+        Rotation = -42,
+    }, chevBox)
+    ui.Corner(chevL2, 1)
 
     local obj = { Value = selected }
     function obj:Set(v, silent)
@@ -2179,13 +2245,13 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
             end)
         end
 
-        arrow.Text = "▴"
+        anim.Tween(chevBox, { Rotation = 180 }, "Dropdown")
         anim.Tween(popup, { Size = UDim2.fromOffset(pw, totalH) }, "Dropdown")
 
         windowObj._activePopup = popup
         windowObj._activePopupOwner = row
         windowObj._closeActivePopup = function()
-            arrow.Text = "▾"
+            anim.Tween(chevBox, { Rotation = 0 }, "Dropdown")
             local p = popup
             popup = nil
             if p and p.Parent then
@@ -2846,8 +2912,8 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
         LayoutOrder = 1,
     }, box)
     ui.Create("UIGridLayout", {
-        CellSize = UDim2.fromOffset(118, 42),
-        CellPadding = UDim2.fromOffset(6, 6),
+        CellSize = UDim2.new(0.5, -3, 0, 36),
+        CellPadding = UDim2.fromOffset(6, 5),
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, chipGrid)
 
@@ -2861,7 +2927,7 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
                 BackgroundColor3 = Color3.fromRGB(18, 18, 21),
                 BorderSizePixel = 0,
             }, chipGrid)
-            ui.Corner(emptyChip, 7)
+            ui.Corner(emptyChip, 6)
             ui.Stroke(emptyChip, T.BorderSubtle, 1, 0.90)
             ui.Create("TextLabel", {
                 Size = UDim2.new(1, -8, 1, 0),
@@ -2874,27 +2940,27 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
             }, emptyChip)
             return
         end
-        for i = 1, math.min(#list, 9) do
+        for i = 1, math.min(#list, 8) do
             local entry = list[i]
             local chip = ui.Create("Frame", {
                 BackgroundColor3 = Color3.fromRGB(18, 18, 21),
                 BorderSizePixel = 0,
             }, chipGrid)
-            ui.Corner(chip, 7)
+            ui.Corner(chip, 6)
             ui.Stroke(chip, T.BorderAccent, 1, 0.65)
             ui.Create("TextLabel", {
-                Size = UDim2.new(1, -10, 0, 15),
-                Position = UDim2.fromOffset(5, 5),
+                Size = UDim2.new(1, -12, 0, 14),
+                Position = UDim2.fromOffset(6, 4),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamMedium,
-                TextSize = 11,
+                TextSize = 10,
                 TextColor3 = T.TextSecondary,
                 TextTruncate = Enum.TextTruncate.AtEnd,
                 Text = tostring(entry.Id),
             }, chip)
             ui.Create("TextLabel", {
-                Size = UDim2.new(1, -10, 0, 16),
-                Position = UDim2.fromOffset(5, 21),
+                Size = UDim2.new(1, -12, 0, 15),
+                Position = UDim2.fromOffset(6, 18),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamBold,
                 TextSize = 11,
@@ -3354,11 +3420,18 @@ function Window.new(ctx, opts)
         if type(copyFn) == "function" then
             pcall(copyFn, "https://discord.gg/X2drRQh6gn")
         end
-        if ctx.Notification and ctx.Notification.Notify then
+        if ctx.Notification and ctx.Notification.Push then
             pcall(function()
-                ctx.Notification:Notify({ Title = "Discord", Content = "Invite link copied: https://discord.gg/X2drRQh6gn", Duration = 3 })
+                ctx.Notification:Push({ Title = "Discord", Content = "Discord link copied: https://discord.gg/X2drRQh6gn", Duration = 3 })
             end)
         end
+        pcall(function()
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "dwagcommunity",
+                Text = "Discord link copied!",
+                Duration = 3,
+            })
+        end)
     end)
 
     -- Sidebar Navigation List (compact 29px rows -> ALL 11 tabs fit cleanly with ZERO clipping!)
@@ -3473,6 +3546,13 @@ function Window.new(ctx, opts)
         Text = "Application overview & quick controls",
         ZIndex = 7,
     }, header)
+    activeTabDesc:GetPropertyChangedSignal("Visible"):Connect(function()
+        local curPos = activeTabTitle.Position
+        local wantY = activeTabDesc.Visible and 5 or 12
+        if curPos.Y.Offset ~= wantY then
+            activeTabTitle.Position = UDim2.new(curPos.X.Scale, curPos.X.Offset, 0, wantY)
+        end
+    end)
 
     local searchBox = ui.Create("TextBox", {
         Size = UDim2.fromOffset(152, 28),
@@ -4111,8 +4191,9 @@ function Window:_Select(tab)
 
     self._active = tab
     self._activeTabTitle.Text = tab.Title
-    self._activeTabTitle.Position = UDim2.fromOffset(24, 5)
-    anim.Tween(self._activeTabTitle, { Position = UDim2.fromOffset(14, 5) }, 0.20, Enum.EasingStyle.Quint)
+    local titleY = (self._activeTabDesc and not self._activeTabDesc.Visible) and 12 or 5
+    self._activeTabTitle.Position = UDim2.fromOffset(24, titleY)
+    anim.Tween(self._activeTabTitle, { Position = UDim2.fromOffset(14, titleY) }, 0.20, Enum.EasingStyle.Quint)
     self._activeTabDesc.Text = tab.Description or "dwagcommunity — Obsidian Red Luxe"
     if self._applySearchFilter then pcall(self._applySearchFilter) end
 end
@@ -4390,6 +4471,10 @@ end
 
 function Library:SetAccentColor(color3)
     self.ThemeManager:SetAccent(color3)
+end
+
+function Library:OpenColorPicker(windowObj, anchorInst, currentColor, defaultColor, onSelect)
+    return self.Controls.OpenColorPicker(self, windowObj, anchorInst, currentColor, defaultColor, onSelect)
 end
 
 function Library:SetTheme(presetName)
