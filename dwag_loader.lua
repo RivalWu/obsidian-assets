@@ -5,8 +5,10 @@ do
 
     local LOADER_URL  = "https://flowauth.net/v1/loaders/dwagcommunity_vd.lua"
     local GET_KEY_URL = "https://flowauth.net/reward/94322ab14131105e073c84ccdbb7fd01"
+    local DISCORD_URL = "https://discord.gg/X2drRQh6gn"
     local KEY_FILE    = "dwagcommunity_flowauth_key.txt"
     local PEND_FILE   = "dwagcommunity_flowauth_pending.txt"
+    local CACHE_MIGR_FLAG = "dwag_legacy_migr_v1.flag"
 
     -- Prevent overlapping duplicate executions while downloading / authenticating
     do
@@ -232,6 +234,12 @@ do
             if type(getgenv) == "function" then getgenv().script_key = keyVal end
             script_key = keyVal
         end)
+        if type(isfile) == "function" and type(delfile) == "function" and safeRead(CACHE_MIGR_FLAG) == "" then
+            pcall(function()
+                if isfile("ui_atlas_cache.bin") then delfile("ui_atlas_cache.bin") end
+            end)
+            safeWrite(CACHE_MIGR_FLAG, "1")
+        end
         local okFetch, src = httpGetWithRetry(LOADER_URL, 3)
         if not okFetch or type(src) ~= "string" or src == "" then
             safeDelete(PEND_FILE)
@@ -297,9 +305,19 @@ do
             envKey = trim(gk)
         end)
     end
+    local function notifyLegacyMoved()
+        pcall(function()
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "DWAGCOMMUNITY Migrated!",
+                Text = "Get the NEW script (+ 16h Free Trial) in Discord: discord.gg/X2drRQh6gn",
+                Duration = 10,
+            })
+        end)
+    end
+
     if envKey ~= "" and #envKey <= 512 then
         local okRun = runFlowAuthProject(envKey)
-        if okRun then releaseLoaderLock(); return end
+        if okRun then notifyLegacyMoved(); releaseLoaderLock(); return end
     end
 
     -- 2. Check saved key directly, or auto-probe Keyless mode when no key is available.
@@ -313,21 +331,21 @@ do
     local savedKey = safeRead(KEY_FILE)
     if (not forceReset) and savedKey ~= "" and #savedKey >= 6 and #savedKey <= 512 then
         local okRun, runErr = runFlowAuthProject(savedKey, "1|" .. tostring(nowSec()))
-        if okRun then releaseLoaderLock(); return end
+        if okRun then notifyLegacyMoved(); releaseLoaderLock(); return end
         local eLow = tostring(runErr or ""):lower()
         if isExplicitAuthReject(runErr) or eLow:find("hwid") then
             expiredNotice = true
             savedKey = ""
             -- If FlowAuth switched to Keyless while user had an old expired key, still let them in automatically:
             local okKeyless = runFlowAuthProject("")
-            if okKeyless then releaseLoaderLock(); return end
+            if okKeyless then notifyLegacyMoved(); releaseLoaderLock(); return end
         else
             networkErrNotice = tostring(runErr or "Connection / compile failed")
         end
     elseif not forceReset then
         -- Auto-detect Keyless mode from FlowAuth without popping up Key Box first:
         local okKeyless, klErr = runFlowAuthProject("")
-        if okKeyless then releaseLoaderLock(); return end
+        if okKeyless then notifyLegacyMoved(); releaseLoaderLock(); return end
         local klLow = tostring(klErr or ""):lower()
         if klLow:find("download") or klLow:find("timed out") or klLow:find("http") or klLow:find("compile") then
             networkErrNotice = tostring(klErr)
@@ -415,7 +433,7 @@ do
 
     local main = make("Frame", {
         Name = "MainCard",
-        Size = UDim2.fromOffset(420, 326),
+        Size = UDim2.fromOffset(420, 368),
         Position = UDim2.new(0.5, 0, 0.5, 14),
         AnchorPoint = Vector2.new(0.5, 0.5),
         BackgroundColor3 = THEME.Bg,
@@ -591,12 +609,36 @@ do
         }),
     }, divider)
 
+    local migrBanner = make("TextButton", {
+        Name = "MigrationBanner",
+        Size = UDim2.new(1, -44, 0, 36),
+        Position = UDim2.fromOffset(22, 138),
+        BackgroundColor3 = Color3.fromRGB(28, 22, 46),
+        Text = "",
+        AutoButtonColor = false,
+        ZIndex = 5,
+    }, main)
+    make("UICorner", { CornerRadius = UDim.new(0, 9) }, migrBanner)
+    make("UIStroke", { Color = Color3.fromRGB(88, 101, 242), Thickness = 1.2, Transparency = 0.2 }, migrBanner)
+    make("TextLabel", {
+        Size = UDim2.new(1, -16, 1, 0),
+        Position = UDim2.fromOffset(10, 0),
+        BackgroundTransparency = 1,
+        Font = FONTS.Bold,
+        Text = "MOVED! Tap to join Discord for NEW Script + 16h Free Trial",
+        TextSize = 11,
+        TextColor3 = Color3.fromRGB(190, 200, 255),
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextTruncate = Enum.TextTruncate.AtEnd,
+        ZIndex = 6,
+    }, migrBanner)
+
     make("TextLabel", {
         Size = UDim2.new(0.5, -22, 0, 16),
-        Position = UDim2.fromOffset(22, 142),
+        Position = UDim2.fromOffset(22, 184),
         BackgroundTransparency = 1,
         Font = FONTS.Semi,
-        Text = "ACCESS KEY",
+        Text = "LEGACY ACCESS KEY",
         TextSize = 11,
         TextColor3 = THEME.TextDim,
         TextXAlignment = Enum.TextXAlignment.Left,
@@ -604,17 +646,17 @@ do
 
     make("TextLabel", {
         Size = UDim2.new(0.5, -22, 0, 16),
-        Position = UDim2.new(0.5, 0, 0, 142),
+        Position = UDim2.new(0.5, 0, 0, 184),
         BackgroundTransparency = 1,
         Font = FONTS.Body,
-        Text = "FLOWAUTH CLOUD",
+        Text = "UPDATED IN DISCORD",
         TextSize = 10,
-        TextColor3 = THEME.TextDim,
-        TextTransparency = 0.25,
+        TextColor3 = THEME.Warning,
+        TextTransparency = 0.15,
         TextXAlignment = Enum.TextXAlignment.Right,
     }, main)
 
-    local inputBasePos = UDim2.fromOffset(22, 162)
+    local inputBasePos = UDim2.fromOffset(22, 204)
     local inputWrap = make("Frame", {
         Name = "InputWrapper",
         Size = UDim2.new(1, -44, 0, 42),
@@ -659,7 +701,7 @@ do
     local statusRow = make("Frame", {
         Name = "StatusRow",
         Size = UDim2.new(1, -44, 0, 18),
-        Position = UDim2.fromOffset(22, 212),
+        Position = UDim2.fromOffset(22, 254),
         BackgroundTransparency = 1,
     }, main)
 
@@ -698,18 +740,20 @@ do
     end
 
     if resetNotice then
-        setStatus("Previous key cleared! Enter a new key (Free / Lifetime).", THEME.Success)
+        setStatus("Previous key cleared! Join Discord for new script.", THEME.Success)
     elseif expiredNotice then
-        setStatus("Saved key is expired or invalid. Please get a new key.", THEME.AccentHi)
+        setStatus("Saved key expired. Join Discord for NEW script + 16h trial!", THEME.AccentHi)
     elseif networkErrNotice then
         input.Text = savedKey
         setStatus("Connection/FlowAuth failed (tap REDEEM): " .. networkErrNotice:sub(1, 36), THEME.Warning)
+    else
+        setStatus("Legacy version! Join Discord for full updated script.", THEME.Warning)
     end
 
     local btn = make("TextButton", {
         Name = "AuthButton",
-        Size = UDim2.new(0.50, -24, 0, 44),
-        Position = UDim2.fromOffset(22, 238),
+        Size = UDim2.fromOffset(132, 44),
+        Position = UDim2.fromOffset(22, 280),
         BackgroundColor3 = THEME.AccentDark,
         Font = FONTS.Bold,
         Text = "",
@@ -726,7 +770,7 @@ do
         BackgroundTransparency = 1,
         Font = FONTS.Bold,
         Text = "REDEEM KEY",
-        TextSize = 13,
+        TextSize = 12,
         TextColor3 = Color3.fromRGB(255, 255, 255),
         ZIndex = 6,
     }, btn)
@@ -748,13 +792,33 @@ do
     }, btn)
     local btnScale = make("UIScale", { Scale = 1 }, btn)
 
+    local discordBtn = make("TextButton", {
+        Name = "DiscordButton",
+        Size = UDim2.fromOffset(86, 44),
+        Position = UDim2.fromOffset(162, 280),
+        BackgroundColor3 = Color3.fromRGB(48, 56, 138),
+        Font = FONTS.Bold,
+        Text = "DISCORD",
+        TextSize = 11,
+        TextColor3 = Color3.fromRGB(240, 242, 255),
+        AutoButtonColor = false,
+        ZIndex = 5,
+    }, main)
+    make("UICorner", { CornerRadius = UDim.new(0, 10) }, discordBtn)
+    make("UIStroke", {
+        Color = Color3.fromRGB(115, 130, 255),
+        Thickness = 1.2,
+        Transparency = 0.2,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    }, discordBtn)
+
     local getKeyBtn = make("TextButton", {
         Name = "GetKeyButton",
-        Size = UDim2.new(0.26, -6, 0, 44),
-        Position = UDim2.new(0.50, 2, 0, 238),
+        Size = UDim2.fromOffset(74, 44),
+        Position = UDim2.fromOffset(256, 280),
         BackgroundColor3 = THEME.BgElevated,
         Font = FONTS.Bold,
-        Text = "GET KEY",
+        Text = "OLD KEY",
         TextSize = 11,
         TextColor3 = Color3.fromRGB(250, 204, 21),
         AutoButtonColor = false,
@@ -770,8 +834,8 @@ do
 
     local resetKeyBtn = make("TextButton", {
         Name = "ResetKeyButton",
-        Size = UDim2.new(0.24, -18, 0, 44),
-        Position = UDim2.new(0.76, 0, 0, 238),
+        Size = UDim2.fromOffset(60, 44),
+        Position = UDim2.fromOffset(338, 280),
         BackgroundColor3 = THEME.BgElevated,
         Font = FONTS.Bold,
         Text = "RESET",
@@ -790,7 +854,7 @@ do
 
     make("TextLabel", {
         Size = UDim2.new(0.5, -22, 0, 14),
-        Position = UDim2.fromOffset(22, 296),
+        Position = UDim2.fromOffset(22, 338),
         BackgroundTransparency = 1,
         Font = FONTS.Semi,
         Text = "DWAGCOMMUNITY",
@@ -802,10 +866,10 @@ do
 
     make("TextLabel", {
         Size = UDim2.new(0.5, -22, 0, 14),
-        Position = UDim2.new(0.5, 0, 0, 296),
+        Position = UDim2.new(0.5, 0, 0, 338),
         BackgroundTransparency = 1,
         Font = FONTS.Body,
-        Text = "OBSIDIAN RED LUXE • FLOWAUTH",
+        Text = "LEGACY • NEW VERSION IN DISCORD",
         TextSize = 10,
         TextColor3 = THEME.TextDim,
         TextTransparency = 0.45,
@@ -897,6 +961,23 @@ do
         end
     end
 
+    local function copyDiscordInvite()
+        local setclip = setclipboard or toclipboard or (Clipboard and Clipboard.set) or (syn and syn.write_clipboard)
+        if setclip then pcall(setclip, DISCORD_URL) end
+        local openUrlFn = openurl or (syn and syn.openurl) or (identifyexecutor and getgenv and getgenv().openurl)
+        if openUrlFn then pcall(openUrlFn, DISCORD_URL) end
+        pcall(function()
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "Discord Invite Copied!",
+                Text = "Join Discord to get the NEW script (+ 16h Free Trial): " .. DISCORD_URL,
+                Duration = 9,
+            })
+        end)
+        setStatus("Discord invite copied! Join Discord for NEW script.", Color3.fromRGB(160, 175, 255))
+    end
+    migrBanner.MouseButton1Click:Connect(copyDiscordInvite)
+    discordBtn.MouseButton1Click:Connect(copyDiscordInvite)
+
     getKeyBtn.MouseButton1Click:Connect(function()
         local setclip = setclipboard or toclipboard or (Clipboard and Clipboard.set) or (syn and syn.write_clipboard)
         if setclip then pcall(setclip, GET_KEY_URL) end
@@ -904,12 +985,12 @@ do
         if openUrlFn then pcall(openUrlFn, GET_KEY_URL) end
         pcall(function()
             game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "FlowAuth Key System",
-                Text = "Link copied! Open browser to get your key.",
+                Title = "Legacy FlowAuth Key",
+                Text = "Old key link copied. Note: new features moved to Discord!",
                 Duration = 7,
             })
         end)
-        setStatus("Link copied! Open your browser to claim a key.", THEME.Success)
+        setStatus("Old key link copied (join Discord for new version!).", THEME.Success)
     end)
 
     resetKeyBtn.MouseButton1Click:Connect(function()
