@@ -411,9 +411,35 @@ local CoreGui = nil
 pcall(function() CoreGui = game:GetService("CoreGui") end)
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
-local _isMobile = (UIS.TouchEnabled and not UIS.KeyboardEnabled) or (UIS.TouchEnabled and UIS.MouseEnabled == false)
 
-local UIBackend = {}
+local function _detectMobileDevice()
+    local platOk, plat = pcall(function() return UIS:GetPlatform() end)
+    local isMobileOS, isDesktopOS = false, false
+    if platOk and plat ~= nil then
+        pcall(function()
+            isMobileOS = (plat == Enum.Platform.IOS or plat == Enum.Platform.Android)
+            isDesktopOS = (plat == Enum.Platform.Windows or plat == Enum.Platform.OSX or plat == Enum.Platform.Linux or plat == Enum.Platform.UWP)
+        end)
+        if isMobileOS then return true end
+    end
+    if not UIS.TouchEnabled then return false end
+    if not UIS.KeyboardEnabled or UIS.MouseEnabled == false then return true end
+    if not isDesktopOS then
+        local prefOk, isTouchPref = pcall(function() return UIS.PreferredInput == Enum.PreferredInput.Touch end)
+        if prefOk and isTouchPref then return true end
+        local vpNow = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+        if vpNow and vpNow.X > 10 and vpNow.Y > 10 and math.min(vpNow.X, vpNow.Y) < 620 then
+            return true
+        end
+    end
+    return false
+end
+
+local _isMobile = _detectMobileDevice()
+
+local UIBackend = {
+    IsMobile = _detectMobileDevice,
+}
 
 local GOTHAM_FAMILY = "rbxasset://fonts/families/GothamSSm.json"
 local MONO_FAMILY   = "rbxasset://fonts/families/RobotoMono.json"
@@ -669,11 +695,13 @@ function InputManager:OnInputEnded(fn)
 end
 
 -- Attach a drag session only while actively pressed (zero idle overhead)
-function InputManager:BeginDrag(onMove, onEnd)
+function InputManager:BeginDrag(onMove, onEnd, touchInput)
     local unsubMove, unsubEnd
     local active = true
+    local filterTouch = (touchInput and touchInput.UserInputType == Enum.UserInputType.Touch) and touchInput or nil
     unsubMove = self:OnInputChanged(function(input)
         if not active then return end
+        if filterTouch and input ~= filterTouch then return end
         if input.UserInputType == Enum.UserInputType.MouseMovement
             or input.UserInputType == Enum.UserInputType.Touch then
             pcall(onMove, input)
@@ -681,6 +709,7 @@ function InputManager:BeginDrag(onMove, onEnd)
     end)
     unsubEnd = self:OnInputEnded(function(input)
         if not active then return end
+        if filterTouch and input ~= filterTouch then return end
         if input.UserInputType == Enum.UserInputType.MouseButton1
             or input.UserInputType == Enum.UserInputType.Touch then
             active = false
@@ -1022,8 +1051,10 @@ function Notification:SetEnabled(enabled)
 end
 
 function Notification:SetScale(scaleVal)
+    local mult = (self._ctx and self._ctx.Backend and self._ctx.Backend.IsMobile and self._ctx.Backend.IsMobile()) and 0.72 or 1.0
+    self._baseHudScale = math.clamp(tonumber(scaleVal) or 1.0, 0.5, 1.5)
     if self._scaleObj then
-        self._scaleObj.Scale = math.clamp(tonumber(scaleVal) or 1.0, 0.5, 1.5)
+        self._scaleObj.Scale = math.clamp(self._baseHudScale * mult, 0.45, 1.5)
     end
 end
 
@@ -1041,8 +1072,10 @@ function Notification:_ensureContainer()
         DisplayOrder = 1000,
     }, parent)
 
-    local isMob = _isMobile
-    self._scaleObj = ui.Create("UIScale", { Scale = isMob and 0.84 or 1.0 }, self._gui)
+    local isMob = (self._ctx and self._ctx.Backend and self._ctx.Backend.IsMobile and self._ctx.Backend.IsMobile()) or _isMobile
+    local baseMul = isMob and 0.72 or 1.0
+    local hudSc = math.clamp(tonumber(self._baseHudScale) or 1.0, 0.5, 1.5)
+    self._scaleObj = ui.Create("UIScale", { Scale = math.clamp(hudSc * baseMul, 0.45, 1.5) }, self._gui)
     local listW = isMob and 236 or 316
     self._list = ui.Create("Frame", {
         Size = UDim2.new(0, listW, 1, -24),
@@ -3216,13 +3249,35 @@ return Section
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
-local _isMobile = (UIS.TouchEnabled and not UIS.KeyboardEnabled) or (UIS.TouchEnabled and UIS.MouseEnabled == false)
 
 local Window = {}
 Window.__index = Window
 
 local TAB = {}
 TAB.__index = TAB
+
+function Window._CalcAutoScale(baseSz, isMob)
+    local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+    if not vp or vp.X < 100 or vp.Y < 100 then
+        vp = isMob and Vector2.new(840, 390) or Vector2.new(1280, 720)
+    end
+    local minDim = math.min(vp.X, vp.Y)
+    local smallScreen = isMob or vp.X < 900 or vp.Y < 600
+    local wRatio = smallScreen and 0.86 or 0.90
+    local hRatio = smallScreen and 0.80 or 0.88
+    local maxScale = 1.15
+    if isMob then
+        maxScale = (minDim < 620) and 0.80 or 0.90
+    elseif vp.X < 900 or vp.Y < 600 then
+        maxScale = 0.95
+    end
+    local bw = (baseSz and baseSz.X and baseSz.X.Offset > 0) and baseSz.X.Offset or 800
+    local bh = (baseSz and baseSz.Y and baseSz.Y.Offset > 0) and baseSz.Y.Offset or 504
+    local sx = (vp.X * wRatio) / bw
+    local sy = (vp.Y * hRatio) / bh
+    local raw = math.clamp(math.min(sx, sy), 0.45, maxScale)
+    return math.floor(raw * 20 + 0.5) / 20, maxScale
+end
 
 function Window.new(ctx, opts)
     opts = opts or {}
@@ -3231,6 +3286,7 @@ function Window.new(ctx, opts)
     local anim  = ctx.Animation
     local inp   = ctx.InputManager
     local T     = theme.Tokens
+    local _isMobile = (ctx.Backend.IsMobile and ctx.Backend.IsMobile()) == true
 
     local parent = ctx.Backend.ResolveGuiParent()
     local old = parent and parent:FindFirstChild("DwagUI_Main")
@@ -3273,15 +3329,10 @@ function Window.new(ctx, opts)
     }, gui)
 
     -- Default scale: Auto (Device Fit) untuk mobile agar pas di layar, 1.15 untuk PC
-    local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-    local isMobileDevice = (UIS.TouchEnabled and not UIS.KeyboardEnabled) or vp.X < 900 or vp.Y < 600
-
+    local autoScale, maxMobScale = Window._CalcAutoScale(baseSize, _isMobile)
     local initScale = tonumber(dpiCfg.Scale)
-    if not initScale or dpiCfg.Mode == "Auto (Device Fit)" or (isMobileDevice and initScale > 0.85) then
-        local sx = (vp.X * 0.90) / math.max(baseSize.X.Offset, 1)
-        local sy = (vp.Y * 0.88) / math.max(baseSize.Y.Offset, 1)
-        initScale = math.clamp(math.min(sx, sy), 0.55, 1.15)
-        initScale = math.floor(initScale * 20 + 0.5) / 20
+    if not initScale or dpiCfg.Mode == "Auto (Device Fit)" or (_isMobile and initScale > maxMobScale + 0.05) then
+        initScale = autoScale
         dpiCfg.Scale = initScale
         dpiCfg.Mode = "Auto (Device Fit)"
     end
@@ -3662,7 +3713,15 @@ function Window.new(ctx, opts)
         _active         = nil,
         _dpiCfg         = dpiCfg,
         _baseSize       = baseSize,
-        _onVisChanged   = opts.OnVisibilityChanged,
+        _defaultSize     = baseSize,
+        _isMobile        = _isMobile,
+        _launcherBasePx  = 36,
+        _onVisChanged    = opts.OnVisibilityChanged,
+        _onAutoScale     = opts.OnAutoScale,
+        _onCompactChanged = opts.OnCompactChanged,
+        _onLauncherMoved = opts.OnLauncherMoved,
+        _onAutoScale    = opts.OnAutoScale,
+        _onCompactChanged = opts.OnCompactChanged,
         _resolveIcon    = opts.ResolveIcon,
         _activeTabTitle = activeTabTitle,
         _activeTabDesc  = activeTabDesc,
@@ -3768,10 +3827,14 @@ function Window.new(ctx, opts)
     end)
 
     -- Floating Bubble Launcher (isolated ScreenGui so DwagUI_Main.Enabled can go false on Close)
+    local initLauncherScale = math.clamp(tonumber(dpiCfg.LauncherScale) or (_isMobile and 0.90 or 1.0), 0.60, 1.60)
+    dpiCfg.LauncherScale = initLauncherScale
+    local initLauncherPx = math.clamp(math.floor(36 * initLauncherScale + 0.5), 20, 64)
     local launcher = ui.Create("TextButton", {
         Name = "ObsidianLauncher",
-        Size = UDim2.fromOffset(44, 44),
-        Position = UDim2.new(0, 18, 0.5, -22),
+        Size = UDim2.fromOffset(initLauncherPx, initLauncherPx),
+        AnchorPoint = Vector2.new(0, 0),
+        Position = UDim2.fromOffset(14, 14),
         BackgroundColor3 = T.Background,
         BorderSizePixel = 0,
         Text = "",
@@ -3779,25 +3842,26 @@ function Window.new(ctx, opts)
         Visible = (_isMobile or dpiCfg.AlwaysShowLauncher) and true or false,
         ZIndex = 60,
     }, launcherGui)
-    ui.Corner(launcher, 22)
+    ui.Corner(launcher, 999)
     local launchStroke = ui.Stroke(launcher, T.Accent, 1.4, 0.25)
     theme:Bind(launchStroke, "Color", "Accent")
 
     if opts.LogoAsset and tostring(opts.LogoAsset) ~= "" then
         ui.Create("ImageLabel", {
-            Size = UDim2.new(1, -10, 1, -10),
-            Position = UDim2.fromOffset(5, 5),
+            Size = UDim2.fromScale(0.72, 0.72),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
             BackgroundTransparency = 1,
             Image = tostring(opts.LogoAsset),
             ScaleType = Enum.ScaleType.Fit,
             ZIndex = 61,
         }, launcher)
     else
-        ui.Create("TextLabel", {
-            Size = UDim2.new(1, 0, 1, 0),
+        self._launcherText = ui.Create("TextLabel", {
+            Size = UDim2.fromScale(1, 1),
             BackgroundTransparency = 1,
             Font = Enum.Font.GothamBlack,
-            TextSize = 18,
+            TextSize = math.clamp(math.floor(15 * initLauncherScale + 0.5), 10, 26),
             TextColor3 = T.AccentBright,
             Text = "D",
             ZIndex = 61,
@@ -3805,43 +3869,100 @@ function Window.new(ctx, opts)
     end
 
     launcher.MouseEnter:Connect(function()
-        anim.Tween(launcher, { Size = UDim2.fromOffset(50, 50) }, "Hover", Enum.EasingStyle.Back)
+        if _isMobile then return end
+        local curPx = self:_GetLauncherPx()
+        anim.Tween(launcher, { Size = UDim2.fromOffset(curPx + 4, curPx + 4) }, "Hover", Enum.EasingStyle.Back)
         anim.Tween(launchStroke, { Transparency = 0, Thickness = 1.8 }, "Hover")
     end)
     launcher.MouseLeave:Connect(function()
-        anim.Tween(launcher, { Size = UDim2.fromOffset(44, 44) }, "Hover")
+        local curPx = self:_GetLauncherPx()
+        anim.Tween(launcher, { Size = UDim2.fromOffset(curPx, curPx) }, "Hover")
         anim.Tween(launchStroke, { Transparency = 0.25, Thickness = 1.4 }, "Hover")
     end)
 
     local movedLauncher = false
+    local activeLaunchDrag = nil
     launcher.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            if activeLaunchDrag then pcall(activeLaunchDrag); activeLaunchDrag = nil end
             movedLauncher = false
             local startPos = input.Position
-            local startFrame = launcher.Position
-            inp:BeginDrag(function(m)
+            local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+            if not vp or vp.X < 100 or vp.Y < 100 then
+                vp = _isMobile and Vector2.new(840, 390) or Vector2.new(1280, 720)
+            end
+            local curPx = self:_GetLauncherPx()
+            local lp = launcher.Position
+            local startPxX = (lp.X.Scale * vp.X) + lp.X.Offset
+            local startPxY = (lp.Y.Scale * vp.Y) + lp.Y.Offset
+            activeLaunchDrag = inp:BeginDrag(function(m)
                 local d = m.Position - startPos
-                if d.Magnitude > 5 then movedLauncher = true end
-                launcher.Position = UDim2.new(startFrame.X.Scale, startFrame.X.Offset + d.X, startFrame.Y.Scale, startFrame.Y.Offset + d.Y)
-            end)
+                if d.Magnitude > 6 then movedLauncher = true end
+                if movedLauncher then
+                    local vpNow = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+                    if not vpNow or vpNow.X < 100 or vpNow.Y < 100 then vpNow = vp end
+                    local lPx = self:_GetLauncherPx()
+                    local nx = math.clamp(startPxX + d.X, 4, math.max(4, vpNow.X - lPx - 4))
+                    local ny = math.clamp(startPxY + d.Y, 4, math.max(4, vpNow.Y - lPx - 4))
+                    launcher.Position = UDim2.fromOffset(math.floor(nx + 0.5), math.floor(ny + 0.5))
+                end
+            end, function()
+                activeLaunchDrag = nil
+                if movedLauncher then
+                    local vpNow = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+                    if vpNow and vpNow.X > 100 and vpNow.Y > 100 then
+                        local posNow = launcher.Position
+                        local cx = (posNow.X.Scale * vpNow.X) + posNow.X.Offset
+                        local cy = (posNow.Y.Scale * vpNow.Y) + posNow.Y.Offset
+                        local rel = {
+                            math.clamp(cx / vpNow.X, 0, 0.98),
+                            0,
+                            math.clamp(cy / vpNow.Y, 0, 0.98),
+                            0,
+                        }
+                        self._dpiCfg.LauncherPos = rel
+                        if self._onLauncherMoved then pcall(self._onLauncherMoved, rel) end
+                    end
+                end
+            end, input)
         end
     end)
     launcher.MouseButton1Click:Connect(function()
         if not movedLauncher then self:Toggle() end
     end)
     self.Launcher = launcher
-
-    -- Dynamic Auto-Scale on screen resize / orientation change (Mobile Landscape / Portrait)
-    local cam = workspace.CurrentCamera
-    if cam then
-        ctx.Cleanup:AddConnection(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-            if self.Closed or self._destroyed then return end
-            if self._dpiCfg.Mode == "Auto (Device Fit)" then
-                local newScale = self:ComputeAutoScale()
-                self:SetScale(newScale)
-            end
-        end))
+    if type(dpiCfg.LauncherPos) == "table" and #dpiCfg.LauncherPos >= 4 then
+        self:SetLauncherPosition(dpiCfg.LauncherPos[1], dpiCfg.LauncherPos[2], dpiCfg.LauncherPos[3], dpiCfg.LauncherPos[4])
+    else
+        self:ResetLauncherPosition()
     end
+
+    -- Dynamic Auto-Scale on screen resize / orientation change / camera replacement
+    local vpConn = nil
+    local function handleViewportChange()
+        if self._destroyed then return end
+        if self._dpiCfg.Mode == "Auto (Device Fit)" then
+            local newScale = self:ComputeAutoScale()
+            if math.abs(newScale - (self:GetScale() or 1)) > 0.005 then
+                self:SetScale(newScale)
+                if self._onAutoScale then pcall(self._onAutoScale, newScale) end
+            end
+        end
+        self:_ClampLauncher()
+    end
+    local function bindViewportResize()
+        if vpConn then pcall(function() vpConn:Disconnect() end); vpConn = nil end
+        local camNow = workspace.CurrentCamera
+        if not camNow then return end
+        vpConn = camNow:GetPropertyChangedSignal("ViewportSize"):Connect(handleViewportChange)
+        ctx.Cleanup:AddConnection(vpConn)
+    end
+    bindViewportResize()
+    ctx.Cleanup:AddConnection(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+        if self._destroyed then return end
+        bindViewportResize()
+        handleViewportChange()
+    end))
 
     -- Unified Global Search Page inside PageHost (shows all matching panels in one view)
     local searchPage = ui.Create("ScrollingFrame", {
@@ -4135,11 +4256,12 @@ function Window:GetScale()
 end
 
 function Window:ComputeAutoScale()
-    local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-    local sx = (vp.X * 0.90) / math.max(self._baseSize.X.Offset, 1)
-    local sy = (vp.Y * 0.88) / math.max(self._baseSize.Y.Offset, 1)
-    local raw = math.clamp(math.min(sx, sy), 0.50, 1.15)
-    return math.floor(raw * 20 + 0.5) / 20
+    local isMob = self._isMobile
+    if isMob == nil then
+        isMob = (self._ctx and self._ctx.Backend and self._ctx.Backend.IsMobile and self._ctx.Backend.IsMobile()) == true
+    end
+    local sc = Window._CalcAutoScale(self._baseSize, isMob)
+    return sc
 end
 
 function Window:SetHudScale(scaleVal)
@@ -4167,6 +4289,78 @@ function Window:SetCompactMode(isCompact)
     for _, t in ipairs(self._tabs) do
         if t.NameLbl then t.NameLbl.Visible = not isCompact end
     end
+    if self._onCompactChanged then pcall(self._onCompactChanged, self._dpiCfg.CompactMobile) end
+end
+
+function Window:_GetLauncherPx()
+    local sc = math.clamp(tonumber(self._dpiCfg and self._dpiCfg.LauncherScale) or (self._isMobile and 0.90 or 1.0), 0.60, 1.60)
+    return math.clamp(math.floor((self._launcherBasePx or 36) * sc + 0.5), 20, 64), sc
+end
+
+function Window:_ClampLauncher(rawPxX, rawPxY)
+    if not self.Launcher then return end
+    local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+    if not vp or vp.X < 100 or vp.Y < 100 then
+        vp = self._isMobile and Vector2.new(840, 390) or Vector2.new(1280, 720)
+    end
+    local px = self:_GetLauncherPx()
+    local x, y = rawPxX, rawPxY
+    if x == nil or y == nil then
+        local saved = self._dpiCfg and self._dpiCfg.LauncherPos
+        if type(saved) == "table" and #saved >= 4 then
+            x = (tonumber(saved[1]) or 0) * vp.X + (tonumber(saved[2]) or 0)
+            y = (tonumber(saved[3]) or 0) * vp.Y + (tonumber(saved[4]) or 0)
+        else
+            local p = self.Launcher.Position
+            x = p.X.Scale * vp.X + p.X.Offset
+            y = p.Y.Scale * vp.Y + p.Y.Offset
+        end
+    end
+    local cx = math.clamp(x, 4, math.max(4, vp.X - px - 4))
+    local cy = math.clamp(y, 4, math.max(4, vp.Y - px - 4))
+    self.Launcher.AnchorPoint = Vector2.new(0, 0)
+    self.Launcher.Position = UDim2.fromOffset(math.floor(cx + 0.5), math.floor(cy + 0.5))
+end
+
+function Window:SetLauncherScale(scaleVal)
+    local sc = math.clamp(tonumber(scaleVal) or (self._isMobile and 0.90 or 1.0), 0.60, 1.60)
+    self._dpiCfg.LauncherScale = sc
+    local px = self:_GetLauncherPx()
+    if self.Launcher then
+        self.Launcher.Size = UDim2.fromOffset(px, px)
+    end
+    if self._launcherText then
+        self._launcherText.TextSize = math.clamp(math.floor(15 * sc + 0.5), 10, 26)
+    end
+    self:_ClampLauncher()
+end
+
+function Window:GetLauncherScale()
+    return self._dpiCfg.LauncherScale or (self._isMobile and 0.90 or 1.0)
+end
+
+function Window:SetLauncherPosition(xs, xo, ys, yo)
+    local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+    if not vp or vp.X < 100 or vp.Y < 100 then
+        vp = self._isMobile and Vector2.new(840, 390) or Vector2.new(1280, 720)
+    end
+    local rel = { tonumber(xs) or 0, tonumber(xo) or 0, tonumber(ys) or 0, tonumber(yo) or 0 }
+    self._dpiCfg.LauncherPos = rel
+    self:_ClampLauncher(rel[1] * vp.X + rel[2], rel[3] * vp.Y + rel[4])
+end
+
+function Window:ResetLauncherPosition()
+    self._dpiCfg.LauncherPos = nil
+    local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+    if not vp or vp.X < 100 or vp.Y < 100 then
+        vp = self._isMobile and Vector2.new(840, 390) or Vector2.new(1280, 720)
+    end
+    local px = self:_GetLauncherPx()
+    if self._isMobile then
+        self:_ClampLauncher(14, math.max(12, vp.Y - px - 16))
+    else
+        self:_ClampLauncher(18, math.max(12, math.floor(vp.Y * 0.5 - px * 0.5)))
+    end
 end
 
 function Window:CenterWindow()
@@ -4180,12 +4374,20 @@ function Window:Open()
     if self._destroyed then return end
     local anim = self._ctx.Animation
     local targetPos = self._savedPos or self.ShadowHost.Position
+    if self._dpiCfg.Mode == "Auto (Device Fit)" then
+        local newScale = self:ComputeAutoScale()
+        if math.abs(newScale - (self:GetScale() or 1)) > 0.005 then
+            self:SetScale(newScale)
+            if self._onAutoScale then pcall(self._onAutoScale, newScale) end
+        end
+    end
+    local isMob = self._isMobile or (self._ctx and self._ctx.Backend and self._ctx.Backend.IsMobile and self._ctx.Backend.IsMobile())
 
     self.Closed = false
     if self.Gui then self.Gui.Enabled = true end
     self.ScaleRoot.Visible = true
     self.ShadowHost.Visible = true
-    self.Launcher.Visible = (_isMobile or self._dpiCfg.AlwaysShowLauncher) and true or false
+    self.Launcher.Visible = (isMob or self._dpiCfg.AlwaysShowLauncher) and true or false
 
     self.ShadowHost.Position = UDim2.new(targetPos.X.Scale, targetPos.X.Offset, targetPos.Y.Scale, targetPos.Y.Offset + 18)
     anim.Tween(self.ShadowHost, { Position = targetPos }, "Window", Enum.EasingStyle.Quint)
@@ -4197,9 +4399,10 @@ function Window:Close()
     if self._closeActivePopup then self._closeActivePopup() end
     local anim = self._ctx.Animation
     local basePos = self._savedPos or self.ShadowHost.Position
+    local isMob = self._isMobile or (self._ctx and self._ctx.Backend and self._ctx.Backend.IsMobile and self._ctx.Backend.IsMobile())
     self._savedPos = basePos
     self.Closed = true
-    self.Launcher.Visible = (_isMobile or self._dpiCfg.AlwaysShowLauncher) and true or false
+    self.Launcher.Visible = (isMob or self._dpiCfg.AlwaysShowLauncher) and true or false
 
     anim.Tween(self.ShadowHost, {
         Position = UDim2.new(basePos.X.Scale, basePos.X.Offset, basePos.Y.Scale, basePos.Y.Offset + 16)
