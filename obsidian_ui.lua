@@ -233,18 +233,18 @@ function Animation.Tween(instance, props, durationOrPreset, easingStyle, easingD
         dur = 0.16
     end
 
+    local prev = activeTweens[instance]
+    if prev then
+        pcall(function() prev:Cancel() end)
+        activeTweens[instance] = nil
+    end
+
     if not Animation.Enabled or dur <= 0 then
         for prop, val in pairs(props) do
             pcall(function() instance[prop] = val end)
         end
         if onCompleted then task.spawn(onCompleted) end
         return nil
-    end
-
-    local prev = activeTweens[instance]
-    if prev then
-        pcall(function() prev:Cancel() end)
-        activeTweens[instance] = nil
     end
 
     local info = TweenInfo.new(
@@ -306,6 +306,11 @@ function ThemeManager:Get(tokenKey)
     return self.Tokens[tokenKey]
 end
 
+function ThemeManager:Clear()
+    table.clear(self._bindings)
+    table.clear(self._listeners)
+end
+
 function ThemeManager:Bind(instance, property, tokenKey, conditionFn)
     if not instance or not property or not tokenKey then return instance end
     local val = self.Tokens[tokenKey]
@@ -317,6 +322,7 @@ function ThemeManager:Bind(instance, property, tokenKey, conditionFn)
         prop = property,
         token = tokenKey,
         cond = conditionFn,
+        hadParent = instance.Parent ~= nil,
     })
     return instance
 end
@@ -328,17 +334,18 @@ function ThemeManager:OnChange(fn)
 end
 
 function ThemeManager:_propagate()
-    -- Prune destroyed instances while updating live ones
+    -- Prune destroyed or unparented instances while updating live ones
     for i = #self._bindings, 1, -1 do
         local b = self._bindings[i]
-        if not b.inst or not b.inst.Parent then
-            -- Keep if instance simply hasn't been parented yet? Only prune if Destroyed check fails
-            local alive = pcall(function() return b.inst.ClassName end)
-            if not alive then
-                table.remove(self._bindings, i)
-            end
-        end
-        if b.inst then
+        local hasParent = false
+        local alive = pcall(function()
+            hasParent = (b.inst and b.inst.Parent ~= nil) == true
+            return b.inst.ClassName
+        end)
+        if hasParent then b.hadParent = true end
+        if not alive or not b.inst or (b.hadParent and not hasParent) then
+            table.remove(self._bindings, i)
+        else
             local shouldApply = true
             if b.cond then
                 local ok, res = pcall(b.cond)
@@ -702,7 +709,7 @@ return InputManager
 
 local UIS = game:GetService("UserInputService")
 
-local KeybindManager = {}
+local KeybindManager = { _supportsGamepad = true }
 KeybindManager.__index = KeybindManager
 
 local CLEAR_KEYS = {
@@ -711,10 +718,36 @@ local CLEAR_KEYS = {
     Delete    = true,
 }
 
+local IGNORED_PAD_KEYS = {
+    Unknown     = true,
+    Thumbstick1 = true,
+    Thumbstick2 = true,
+}
+
+local PAD_SHORT_LABELS = {
+    ButtonL1 = "L1", ButtonL2 = "L2", ButtonL3 = "L3",
+    ButtonR1 = "R1", ButtonR2 = "R2", ButtonR3 = "R3",
+    ButtonA = "PadA", ButtonB = "PadB", ButtonX = "PadX", ButtonY = "PadY",
+    ButtonStart = "Start", ButtonSelect = "Sel",
+    DPadUp = "D-Up", DPadDown = "D-Dn", DPadLeft = "D-Lt", DPadRight = "D-Rt",
+}
+
+local function isGamepadInputType(ut)
+    if not ut then return false end
+    local s = tostring(ut.Name or "")
+    return s:sub(1, 7) == "Gamepad"
+end
+
+function KeybindManager.FormatKey(key)
+    local s = tostring(key or "NONE")
+    if s == "" or s == "NONE" then return "NONE" end
+    return PAD_SHORT_LABELS[s] or s
+end
+
 local function normalizeKey(key)
     if not key then return "NONE" end
     local s = tostring(key)
-    if s == "" or s == "Unknown" or s == "NONE" or s == "None" then
+    if s == "" or s == "Unknown" or s == "NONE" or s == "None" or IGNORED_PAD_KEYS[s] then
         return "NONE"
     end
     return s
@@ -734,10 +767,13 @@ function KeybindManager.new(cleanup, inputManager, onConflictFn)
 
     local conn = UIS.InputBegan:Connect(function(input, gameProcessed)
         if not self._enabled then return end
-        if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+        local isKb = (input.UserInputType == Enum.UserInputType.Keyboard)
+        local isPad = isGamepadInputType(input.UserInputType)
+        if not isKb and not isPad then return end
         if input.KeyCode == Enum.KeyCode.Unknown then return end
 
         local keyName = input.KeyCode.Name
+        if isPad and IGNORED_PAD_KEYS[keyName] then return end
 
         -- Capture mode takes priority (even if UI button was clicked)
         if self._capturing then
@@ -752,7 +788,7 @@ function KeybindManager.new(cleanup, inputManager, onConflictFn)
             return
         end
 
-        if gameProcessed then return end
+        if isKb and gameProcessed then return end
         if self._inputManager and self._inputManager:IsTyping() then return end
 
         -- Menu visibility shortcut
@@ -1586,7 +1622,7 @@ local function attachInlineKeybind(ctx, parentRow, bindId, defaultKey, rightOffs
     local function paint()
         isListening = false
         local isEmpty = (kbObj.Value == "" or kbObj.Value == "NONE")
-        btn.Text = isEmpty and "NONE" or tostring(kbObj.Value)
+        btn.Text = isEmpty and "NONE" or (km.FormatKey and km.FormatKey(kbObj.Value) or tostring(kbObj.Value))
         btn.TextColor3 = isEmpty and T.TextMuted or T.TextPrimary
         bStroke.Color = isEmpty and T.BorderSubtle or T.Accent
         bStroke.Transparency = isEmpty and 0.88 or 0.35
@@ -1892,11 +1928,12 @@ function Controls.Slider(ctx, windowObj, parent, opts)
     local inp   = ctx.InputManager
     local T     = theme.Tokens
 
-    local titleStr = tostring(opts.Name or opts.Title or "Slider")
+    local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Slider")
     local vtbl     = type(opts.Value) == "table" and opts.Value or {}
     local mn       = tonumber(opts.Min or vtbl.Min) or 0
     local mx       = tonumber(opts.Max or vtbl.Max) or 100
     local step     = tonumber(opts.Step or opts.Increment) or 1
+    if step <= 0 then step = 1 end
     local suffix   = tostring(opts.Suffix or "")
     local cur      = tonumber(opts.Default or vtbl.Default) or mn
 
@@ -1997,6 +2034,8 @@ function Controls.Slider(ctx, windowObj, parent, opts)
     function obj:Set(v, silent)
         v = tonumber(v) or mn
         v = math.clamp(math.floor((v - mn) / step + 0.5) * step + mn, mn, mx)
+        if obj._initSet and math.abs(v - cur) < 1e-6 then return end
+        obj._initSet = true
         cur = v; obj.Value = cur
         local pct = mx == mn and 0 or math.clamp((cur - mn) / (mx - mn), 0, 1)
         anim.Tween(fill, { Size = UDim2.new(pct, 0, 1, 0) }, silent and 0 or "Slider", Enum.EasingStyle.Quad)
@@ -2040,7 +2079,7 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
     local anim  = ctx.Animation
     local T     = theme.Tokens
 
-    local titleStr = tostring(opts.Name or opts.Title or "Dropdown")
+    local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Dropdown")
     local values   = opts.Options or opts.Values or {}
     local selected = opts.Default or opts.Value
     if type(selected) == "table" then selected = selected[1] end
@@ -2281,7 +2320,7 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
     local anim  = ctx.Animation
     local T     = theme.Tokens
 
-    local titleStr = tostring(opts.Name or opts.Title or "Multi Select")
+    local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Multi Select")
     local values   = opts.Options or opts.Values or {}
     local selected = {}
     if type(opts.Default) == "table" then
@@ -2507,7 +2546,7 @@ function Controls.ColorPicker(ctx, windowObj, parent, opts)
     local anim  = ctx.Animation
     local T     = theme.Tokens
 
-    local titleStr = tostring(opts.Name or opts.Title or "Color")
+    local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Color")
     local current  = opts.Default or opts.Color or T.Accent
     local default  = current
 
@@ -2579,7 +2618,7 @@ function Controls.Keybind(ctx, windowObj, parent, opts)
     local ui = ctx.Backend.Instance
     local T  = ctx.ThemeManager.Tokens
 
-    local titleStr = tostring(opts.Name or opts.Title or "Keybind")
+    local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Keybind")
     local row = ui.Create("Frame", {
         Name = "Keybind_" .. titleStr,
         Size = UDim2.new(1, 0, 0, 38),
@@ -2637,8 +2676,9 @@ function Controls.Button(ctx, windowObj, parent, opts)
     ui.Corner(row, 7)
     local bStroke = ui.Stroke(row, isAccent and T.Accent or T.BorderSubtle, 1, isAccent and 0.45 or 0.90)
 
+    local titleRightPad = opts.Keybind and -76 or -36
     ui.Create("TextLabel", {
-        Size = UDim2.new(1, -36, 0, 17),
+        Size = UDim2.new(1, titleRightPad, 0, 17),
         Position = UDim2.new(0, 12, 0, hasDesc and 6 or 8),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamSemibold,
@@ -2651,7 +2691,7 @@ function Controls.Button(ctx, windowObj, parent, opts)
 
     if hasDesc then
         ui.Create("TextLabel", {
-            Size = UDim2.new(1, -36, 0, 13),
+            Size = UDim2.new(1, titleRightPad, 0, 13),
             Position = UDim2.new(0, 12, 0, 24),
             BackgroundTransparency = 1,
             Font = Enum.Font.Gotham,
@@ -2714,7 +2754,7 @@ function Controls.Input(ctx, windowObj, parent, opts)
     local ui = ctx.Backend.Instance
     local T  = ctx.ThemeManager.Tokens
 
-    local titleStr = tostring(opts.Name or opts.Title or "Input")
+    local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Input")
     local row = ui.Create("Frame", {
         Name = "Input_" .. titleStr,
         Size = UDim2.new(1, 0, 0, 54),
@@ -2773,7 +2813,7 @@ function Controls.Paragraph(ctx, windowObj, parent, opts)
     local ui = ctx.Backend.Instance
     local T  = ctx.ThemeManager.Tokens
 
-    local titleStr = tostring(opts.Name or opts.Title or "Information")
+    local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Information")
     local bodyStr  = tostring(opts.Content or opts.Desc or opts.Description or "")
 
     local card = ui.Create("Frame", {
@@ -2965,7 +3005,7 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
                 Font = Enum.Font.GothamBold,
                 TextSize = 11,
                 TextColor3 = T.AccentBright,
-                Text = tostring(entry.Key),
+                Text = km.FormatKey and km.FormatKey(entry.Key) or tostring(entry.Key),
             }, chip)
         end
     end
@@ -3195,6 +3235,8 @@ function Window.new(ctx, opts)
     local parent = ctx.Backend.ResolveGuiParent()
     local old = parent and parent:FindFirstChild("DwagUI_Main")
     if old then pcall(function() old:Destroy() end) end
+    local oldLauncher = parent and parent:FindFirstChild("DwagUI_Launcher")
+    if oldLauncher then pcall(function() oldLauncher:Destroy() end) end
 
     local dpiCfg = opts.DPIConfig or {
         Mode = "Auto (Device Fit)",
@@ -3214,6 +3256,15 @@ function Window.new(ctx, opts)
         DisplayOrder = 500,
     }, parent)
     ctx.Cleanup:AddInstance(gui)
+
+    local launcherGui = ui.Create("ScreenGui", {
+        Name = "DwagUI_Launcher",
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+        DisplayOrder = 505,
+    }, parent)
+    ctx.Cleanup:AddInstance(launcherGui)
 
     local scaleRoot = ui.Create("Frame", {
         Name = "ScaleRoot",
@@ -3597,6 +3648,7 @@ function Window.new(ctx, opts)
     local self = setmetatable({
         _ctx            = ctx,
         Gui             = gui,
+        LauncherGui     = launcherGui,
         ScaleRoot       = scaleRoot,
         UIScale         = uiScale,
         ShadowHost      = shadowHost,
@@ -3715,7 +3767,7 @@ function Window.new(ctx, opts)
         end
     end)
 
-    -- Floating Bubble Launcher
+    -- Floating Bubble Launcher (isolated ScreenGui so DwagUI_Main.Enabled can go false on Close)
     local launcher = ui.Create("TextButton", {
         Name = "ObsidianLauncher",
         Size = UDim2.fromOffset(44, 44),
@@ -3726,7 +3778,7 @@ function Window.new(ctx, opts)
         AutoButtonColor = false,
         Visible = (_isMobile or dpiCfg.AlwaysShowLauncher) and true or false,
         ZIndex = 60,
-    }, gui)
+    }, launcherGui)
     ui.Corner(launcher, 22)
     local launchStroke = ui.Stroke(launcher, T.Accent, 1.4, 0.25)
     theme:Bind(launchStroke, "Color", "Accent")
@@ -3782,13 +3834,13 @@ function Window.new(ctx, opts)
     -- Dynamic Auto-Scale on screen resize / orientation change (Mobile Landscape / Portrait)
     local cam = workspace.CurrentCamera
     if cam then
-        cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+        ctx.Cleanup:AddConnection(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
             if self.Closed or self._destroyed then return end
             if self._dpiCfg.Mode == "Auto (Device Fit)" then
                 local newScale = self:ComputeAutoScale()
                 self:SetScale(newScale)
             end
-        end)
+        end))
     end
 
     -- Unified Global Search Page inside PageHost (shows all matching panels in one view)
@@ -4033,7 +4085,21 @@ function Window.new(ctx, opts)
             self._activeTabDesc.Text = string.format('No matches found across tabs for "%s"', searchBox.Text:gsub("^%s+", ""):gsub("%s+$", ""))
         end
     end
-    searchBox:GetPropertyChangedSignal("Text"):Connect(applySearchFilter)
+    local searchSeq = 0
+    ctx.Cleanup:AddConnection(searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+        searchSeq = searchSeq + 1
+        local mySeq = searchSeq
+        local txt = searchBox.Text or ""
+        if txt:gsub("^%s+", ""):gsub("%s+$", "") == "" then
+            applySearchFilter()
+            return
+        end
+        task.delay(0.06, function()
+            if mySeq == searchSeq and not self._destroyed then
+                applySearchFilter()
+            end
+        end)
+    end))
     self._applySearchFilter = applySearchFilter
     self._clearSearchAndSelect = function(targetTab)
         if searchBox.Text ~= "" then
@@ -4116,6 +4182,7 @@ function Window:Open()
     local targetPos = self._savedPos or self.ShadowHost.Position
 
     self.Closed = false
+    if self.Gui then self.Gui.Enabled = true end
     self.ScaleRoot.Visible = true
     self.ShadowHost.Visible = true
     self.Launcher.Visible = (_isMobile or self._dpiCfg.AlwaysShowLauncher) and true or false
@@ -4141,6 +4208,7 @@ function Window:Close()
             self.ScaleRoot.Visible = false
             self.ShadowHost.Visible = false
             self.ShadowHost.Position = self._savedPos
+            if self.Gui then self.Gui.Enabled = false end
         end
     end)
     if self._onVisChanged then pcall(self._onVisChanged, false) end
@@ -4425,6 +4493,9 @@ Library.ThemeName = "Obsidian Red Luxe"
 function Library.new(modules, externalState)
     local cleanup = modules.Cleanup.new()
     local themeManager = modules.ThemeManager.new(modules.Theme, modules.Animation)
+    cleanup:AddCallback(function()
+        if themeManager and themeManager.Clear then themeManager:Clear() end
+    end)
     local inputManager = modules.InputManager.new(cleanup)
     local stateManager = modules.StateManager.new(externalState)
 
