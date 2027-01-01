@@ -13,45 +13,47 @@ local Theme = {}
 
 Theme.Presets = {
     ["Obsidian Red Luxe"] = {
-        Background      = Color3.fromRGB(9, 9, 9),       -- #090909
-        Surface         = Color3.fromRGB(17, 17, 17),    -- #111111
-        SurfaceElevated = Color3.fromRGB(24, 24, 24),    -- #181818
-        SurfaceHover    = Color3.fromRGB(32, 32, 32),    -- #202020
-        Sidebar         = Color3.fromRGB(12, 12, 12),
-        Header          = Color3.fromRGB(14, 14, 14),
-        InputBg         = Color3.fromRGB(11, 11, 11),
-        TrackOff        = Color3.fromRGB(38, 38, 42),
+        Background        = Color3.fromRGB(17, 17, 19),   -- #111113
+        Surface           = Color3.fromRGB(24, 24, 27),   -- #18181B
+        SurfaceElevated   = Color3.fromRGB(32, 32, 36),   -- #202024
+        SurfaceHover      = Color3.fromRGB(40, 40, 46),   -- #28282E
+        Sidebar           = Color3.fromRGB(20, 20, 23),   -- #141417
+        Header            = Color3.fromRGB(22, 22, 25),   -- #161619
+        InputBg           = Color3.fromRGB(15, 15, 18),   -- #0F0F12
+        TrackOff          = Color3.fromRGB(46, 46, 54),   -- #2E2E36
 
-        Accent          = Color3.fromRGB(215, 25, 50),   -- #D71932 (Blood Red)
-        AccentBright    = Color3.fromRGB(255, 48, 72),   -- #FF3048 (Bright Red)
-        AccentDark      = Color3.fromRGB(100, 16, 28),   -- #64101C (Dark Red)
+        Accent            = Color3.fromRGB(225, 29, 54),  -- #E11D36
+        AccentBright      = Color3.fromRGB(255, 48, 72),  -- #FF3048
+        AccentDark        = Color3.fromRGB(64, 16, 26),   -- #40101A
 
-        TextPrimary     = Color3.fromRGB(242, 242, 242), -- #F2F2F2
-        TextSecondary   = Color3.fromRGB(160, 160, 160), -- #A0A0A0
-        TextMuted       = Color3.fromRGB(112, 112, 112), -- #707070
+        TextPrimary       = Color3.fromRGB(244, 244, 248),
+        TextSecondary     = Color3.fromRGB(176, 176, 188),
+        TextMuted         = Color3.fromRGB(130, 130, 144),
 
-        BorderSubtle    = Color3.fromRGB(255, 255, 255), -- used with Transparency = 0.94 (rgba 255,255,255,0.06)
-        BorderSubtleAlpha = 0.94,
-        BorderAccent    = Color3.fromRGB(215, 25, 50),   -- used with Transparency = 0.65 (rgba 215,25,50,0.35)
-        BorderAccentAlpha = 0.65,
+        BorderSubtle      = Color3.fromRGB(39, 39, 44),   -- #27272C solid 1px hairline
+        BorderSubtleAlpha = 0,
+        BorderStrong      = Color3.fromRGB(56, 56, 64),   -- #383840
+        BorderStrongAlpha = 0,
+        BorderAccent      = Color3.fromRGB(225, 29, 54),
+        BorderAccentAlpha = 0.45,
 
-        Success         = Color3.fromRGB(52, 211, 132),
-        Warning         = Color3.fromRGB(245, 180, 60),
-        Danger          = Color3.fromRGB(255, 68, 88),
+        Success           = Color3.fromRGB(52, 211, 132),
+        Warning           = Color3.fromRGB(245, 180, 60),
+        Danger            = Color3.fromRGB(255, 48, 72),
     },
     ["Dark Classic"] = {
-        Background      = Color3.fromRGB(9, 9, 11),
-        Surface         = Color3.fromRGB(16, 16, 19),
-        SurfaceElevated = Color3.fromRGB(24, 24, 28),
-        SurfaceHover    = Color3.fromRGB(32, 32, 38),
-        Sidebar         = Color3.fromRGB(12, 12, 15),
-        Header          = Color3.fromRGB(14, 14, 17),
-        InputBg         = Color3.fromRGB(11, 11, 14),
-        TrackOff        = Color3.fromRGB(38, 38, 44),
-        Accent          = Color3.fromRGB(255, 48, 72),
-        AccentBright    = Color3.fromRGB(255, 48, 72),
-        AccentDark      = Color3.fromRGB(100, 16, 28),
-        BorderAccent    = Color3.fromRGB(255, 48, 72),
+        Background        = Color3.fromRGB(16, 16, 19),
+        Surface           = Color3.fromRGB(23, 23, 26),
+        SurfaceElevated   = Color3.fromRGB(31, 31, 35),
+        SurfaceHover      = Color3.fromRGB(39, 39, 45),
+        Sidebar           = Color3.fromRGB(19, 19, 22),
+        Header            = Color3.fromRGB(21, 21, 24),
+        InputBg           = Color3.fromRGB(14, 14, 17),
+        TrackOff          = Color3.fromRGB(46, 46, 54),
+        Accent            = Color3.fromRGB(255, 48, 72),
+        AccentBright      = Color3.fromRGB(255, 48, 72),
+        AccentDark        = Color3.fromRGB(64, 16, 26),
+        BorderAccent      = Color3.fromRGB(255, 48, 72),
     },
     ["Crimson Ember"] = {
         Accent          = Color3.fromRGB(235, 52, 42),
@@ -81,22 +83,22 @@ Theme.Presets = {
 
 Theme.Typography = {
     Title       = { Font = Enum.Font.GothamBold,     Size = 15 },
-    TabHeader   = { Font = Enum.Font.GothamBold,     Size = 14 },
-    Section     = { Font = Enum.Font.GothamSemibold, Size = 12 },
-    Label       = { Font = Enum.Font.GothamMedium,   Size = 12 },
-    Description = { Font = Enum.Font.Gotham,         Size = 10 },
-    Control     = { Font = Enum.Font.GothamSemibold, Size = 11 },
-    Badge       = { Font = Enum.Font.GothamBold,     Size = 10 },
-    Mono        = { Font = Enum.Font.RobotoMono,     Size = 11 },
+    TabHeader   = { Font = Enum.Font.GothamBold,     Size = 15 },
+    Section     = { Font = Enum.Font.GothamSemibold, Size = 13 },
+    Label       = { Font = Enum.Font.GothamMedium,   Size = 13 },
+    Description = { Font = Enum.Font.Gotham,         Size = 12 },
+    Control     = { Font = Enum.Font.GothamSemibold, Size = 12 },
+    Badge       = { Font = Enum.Font.GothamBold,     Size = 11 },
+    Mono        = { Font = Enum.Font.RobotoMono,     Size = 12 },
 }
 
 Theme.Metrics = {
-    WindowRadius    = 12,
-    CardRadius      = 8,
+    WindowRadius    = 18,
+    CardRadius      = 10,
     ControlRadius   = 6,
     PillRadius      = 99,
-    SidebarWidth    = 176,
-    HeaderHeight    = 52,
+    SidebarWidth    = 172,
+    HeaderHeight    = 44,
     SectionPadding  = 10,
     RowHeight       = 38,
     RowGap          = 6,
@@ -553,9 +555,9 @@ end
 
 function UIBackend.Instance.Stroke(parent, color, thickness, transparency)
     local s = Instance.new("UIStroke")
-    s.Color = color or Color3.fromRGB(255, 255, 255)
+    s.Color = color or Color3.fromRGB(39, 39, 44)
     s.Thickness = thickness or 1
-    s.Transparency = transparency ~= nil and transparency or 0.93
+    s.Transparency = transparency ~= nil and transparency or 0
     s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
     s.Parent = parent
     return s
@@ -1072,7 +1074,8 @@ function Notification:_ensureContainer()
         DisplayOrder = 1000,
     }, parent)
 
-    local isMob = (self._ctx and self._ctx.Backend and self._ctx.Backend.IsMobile and self._ctx.Backend.IsMobile()) or _isMobile
+    local isMob = (self._ctx and self._ctx.Backend and self._ctx.Backend.IsMobile and self._ctx.Backend.IsMobile())
+        or (UIBackend and UIBackend.IsMobile and UIBackend.IsMobile()) or false
     local baseMul = isMob and 0.72 or 1.0
     local hudSc = math.clamp(tonumber(self._baseHudScale) or 1.0, 0.5, 1.5)
     self._scaleObj = ui.Create("UIScale", { Scale = math.clamp(hudSc * baseMul, 0.45, 1.5) }, self._gui)
@@ -1273,12 +1276,53 @@ end
 
 local function addBottomDivider(ui, parent)
     ui.Create("Frame", {
-        Size = UDim2.new(1, -8, 0, 1),
-        Position = UDim2.new(0, 4, 1, -1),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.94,
+        Size = UDim2.new(1, -12, 0, 1),
+        Position = UDim2.new(0, 6, 1, -1),
+        BackgroundColor3 = Color3.fromRGB(38, 38, 44),
+        BackgroundTransparency = 0.25,
         BorderSizePixel = 0,
     }, parent)
+end
+
+local function bindPopupOutsideDismiss(windowObj, popup, ownerInst)
+    local UIS = game:GetService("UserInputService")
+    local GuiSvc = game:GetService("GuiService")
+    local openedAt = os.clock()
+    local conn
+    conn = UIS.InputBegan:Connect(function(input)
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+            return
+        end
+        if (os.clock() - openedAt) < 0.08 then return end
+        task.defer(function()
+            if not (popup and popup.Parent) then
+                if conn then pcall(function() conn:Disconnect() end); conn = nil end
+                return
+            end
+            local pos = input.Position
+            local sg = popup:FindFirstAncestorOfClass("ScreenGui")
+            if input.UserInputType == Enum.UserInputType.MouseButton1 and sg and sg.IgnoreGuiInset then
+                local okMl, ml = pcall(function() return UIS:GetMouseLocation() end)
+                if okMl and typeof(ml) == "Vector2" then
+                    pos = ml
+                else
+                    local okGi, gi = pcall(function() return GuiSvc:GetGuiInset() end)
+                    if okGi and gi then pos = Vector2.new(pos.X + gi.X, pos.Y + gi.Y) end
+                end
+            end
+            local function hit(g)
+                if not (g and g.Parent) then return false end
+                local p, s = g.AbsolutePosition, g.AbsoluteSize
+                return pos.X >= p.X and pos.X <= p.X + s.X and pos.Y >= p.Y and pos.Y <= p.Y + s.Y
+            end
+            if not hit(popup) and not hit(ownerInst) then
+                if windowObj and windowObj._closeActivePopup then windowObj:_closeActivePopup() end
+            end
+        end)
+    end)
+    return function()
+        if conn then pcall(function() conn:Disconnect() end); conn = nil end
+    end
 end
 
 --============================================================
@@ -1312,20 +1356,20 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         py = math.max(10, abs.Y - ph - 6)
     end
 
-    local h, s, v = Color3.toHSV(currentColor or Color3.fromRGB(215, 25, 50))
-    local defCol  = defaultColor or Color3.fromRGB(215, 25, 50)
+    local h, s, v = Color3.toHSV(currentColor or Color3.fromRGB(225, 29, 54))
+    local defCol  = defaultColor or Color3.fromRGB(225, 29, 54)
 
     local popup = ui.Create("Frame", {
         Name = "ObsidianColorPickerPopup",
         Size = UDim2.fromOffset(pw, ph),
         Position = UDim2.fromOffset(px, py),
-        BackgroundColor3 = Color3.fromRGB(11, 11, 13),
+        BackgroundColor3 = T.Surface,
         BorderSizePixel = 0,
         ZIndex = 160,
         ClipsDescendants = true,
     }, win)
     ui.Corner(popup, 8)
-    ui.Stroke(popup, T.Accent, 1.1, 0.35)
+    ui.Stroke(popup, T.BorderStrong or Color3.fromRGB(56, 56, 64), 1, 0)
 
     local svBox = ui.Create("TextButton", {
         Size = UDim2.fromOffset(pw - 20, 116),
@@ -1563,7 +1607,13 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
             ZIndex = 162,
         }, presetRow)
         ui.Corner(sw, 5)
-        ui.Stroke(sw, T.BorderSubtle, 1, 0.72)
+        local swStk = ui.Stroke(sw, T.BorderSubtle, 1, 0.72)
+        sw.MouseEnter:Connect(function()
+            anim.Tween(swStk, { Color = Color3.new(1, 1, 1), Transparency = 0.15 }, "Hover")
+        end)
+        sw.MouseLeave:Connect(function()
+            anim.Tween(swStk, { Color = T.BorderSubtle, Transparency = 0.72 }, "Hover")
+        end)
         sw.MouseButton1Click:Connect(function()
             h, s, v = Color3.toHSV(pcol)
             applyHSV(true)
@@ -1583,7 +1633,15 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         ZIndex = 162,
     }, popup)
     ui.Corner(resetBtn, 6)
-    ui.Stroke(resetBtn, T.BorderSubtle, 1, 0.90)
+    local rstStk = ui.Stroke(resetBtn, T.BorderSubtle, 1, 0.90)
+    resetBtn.MouseEnter:Connect(function()
+        anim.Tween(resetBtn, { BackgroundColor3 = T.SurfaceHover }, "Hover")
+        anim.Tween(rstStk, { Transparency = 0.35 }, "Hover")
+    end)
+    resetBtn.MouseLeave:Connect(function()
+        anim.Tween(resetBtn, { BackgroundColor3 = T.SurfaceElevated }, "Hover")
+        anim.Tween(rstStk, { Transparency = 0.90 }, "Hover")
+    end)
     resetBtn.MouseButton1Click:Connect(function()
         h, s, v = Color3.toHSV(defCol)
         applyHSV(true)
@@ -1595,13 +1653,19 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
         BackgroundColor3 = T.Accent,
         BorderSizePixel = 0,
         Font = Enum.Font.GothamBold,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         Text = "Done",
         AutoButtonColor = false,
         ZIndex = 162,
     }, popup)
     ui.Corner(doneBtn, 6)
+    doneBtn.MouseEnter:Connect(function()
+        anim.Tween(doneBtn, { BackgroundColor3 = T.AccentBright }, "Hover")
+    end)
+    doneBtn.MouseLeave:Connect(function()
+        anim.Tween(doneBtn, { BackgroundColor3 = T.Accent }, "Hover")
+    end)
     doneBtn.MouseButton1Click:Connect(function()
         if windowObj._closeActivePopup then windowObj:_closeActivePopup() end
     end)
@@ -1609,10 +1673,18 @@ local function openFullColorPickerPopup(ctx, windowObj, anchorInst, currentColor
     popup.Size = UDim2.fromOffset(pw, 0)
     anim.Tween(popup, { Size = UDim2.fromOffset(pw, ph) }, "Dropdown")
 
+    local unbindOutside = bindPopupOutsideDismiss(windowObj, popup, anchorInst)
     windowObj._activePopup = popup
     windowObj._activePopupOwner = anchorInst
     windowObj._closeActivePopup = function()
-        if popup and popup.Parent then pcall(function() popup:Destroy() end) end
+        if unbindOutside then unbindOutside(); unbindOutside = nil end
+        local p = popup
+        popup = nil
+        if p and p.Parent then
+            anim.Tween(p, { Size = UDim2.fromOffset(pw, 0) }, 0.13, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, function()
+                if p and p.Parent then pcall(function() p:Destroy() end) end
+            end)
+        end
         windowObj._activePopup = nil
         windowObj._activePopupOwner = nil
         windowObj._closeActivePopup = nil
@@ -1626,6 +1698,7 @@ Controls.OpenColorPicker = openFullColorPickerPopup
 local function attachInlineKeybind(ctx, parentRow, bindId, defaultKey, rightOffset, onTriggered, onBindChanged)
     local ui    = ctx.Backend.Instance
     local theme = ctx.ThemeManager
+    local anim  = ctx.Animation
     local km    = ctx.KeybindManager
     local T     = theme.Tokens
 
@@ -1633,7 +1706,7 @@ local function attachInlineKeybind(ctx, parentRow, bindId, defaultKey, rightOffs
         Name = "InlineKeybind",
         Size = UDim2.fromOffset(48, 24),
         Position = UDim2.new(1, -(rightOffset + 48), 0.5, -12),
-        BackgroundColor3 = Color3.fromRGB(16, 16, 19),
+        BackgroundColor3 = T.InputBg,
         BorderSizePixel = 0,
         Font = Enum.Font.GothamSemibold,
         TextSize = 11,
@@ -1643,7 +1716,7 @@ local function attachInlineKeybind(ctx, parentRow, bindId, defaultKey, rightOffs
         ZIndex = 12,
     }, parentRow)
     ui.Corner(btn, 6)
-    local bStroke = ui.Stroke(btn, T.BorderSubtle, 1, 0.88)
+    local bStroke = ui.Stroke(btn, T.BorderSubtle, 1, 0)
 
     local kbObj = {
         Value = tostring(defaultKey or "NONE"),
@@ -1652,19 +1725,28 @@ local function attachInlineKeybind(ctx, parentRow, bindId, defaultKey, rightOffs
     }
     local isListening = false
 
-    local function paint()
+    local function paint(animated)
         isListening = false
         local isEmpty = (kbObj.Value == "" or kbObj.Value == "NONE")
         btn.Text = isEmpty and "NONE" or (km.FormatKey and km.FormatKey(kbObj.Value) or tostring(kbObj.Value))
-        btn.TextColor3 = isEmpty and T.TextMuted or T.TextPrimary
-        bStroke.Color = isEmpty and T.BorderSubtle or T.Accent
-        bStroke.Transparency = isEmpty and 0.88 or 0.35
+        local tgtTxtCol = isEmpty and T.TextMuted or T.TextPrimary
+        local tgtStkCol = isEmpty and T.BorderSubtle or T.Accent
+        local tgtStkTr  = isEmpty and 0 or 0.35
+        if animated ~= false then
+            anim.Tween(btn, { TextColor3 = tgtTxtCol, BackgroundColor3 = T.InputBg }, "Hover")
+            anim.Tween(bStroke, { Color = tgtStkCol, Transparency = tgtStkTr }, "Hover")
+        else
+            btn.TextColor3 = tgtTxtCol
+            btn.BackgroundColor3 = T.InputBg
+            bStroke.Color = tgtStkCol
+            bStroke.Transparency = tgtStkTr
+        end
     end
 
     km:Register(bindId, kbObj.Value, onTriggered, function(newKey)
         kbObj.Value = newKey
         kbObj.CurrentKeybind = newKey
-        paint()
+        paint(true)
         if onBindChanged then pcall(onBindChanged, newKey) end
     end)
 
@@ -1672,8 +1754,27 @@ local function attachInlineKeybind(ctx, parentRow, bindId, defaultKey, rightOffs
         local resolved = km:Reassign(bindId, v, silent)
         kbObj.Value = resolved
         kbObj.CurrentKeybind = resolved
-        paint()
+        paint(not silent)
     end
+
+    btn.MouseEnter:Connect(function()
+        if isListening then return end
+        local isEmpty = (kbObj.Value == "" or kbObj.Value == "NONE")
+        anim.Tween(btn, { BackgroundColor3 = T.SurfaceElevated, TextColor3 = T.TextPrimary }, "Hover")
+        anim.Tween(bStroke, { Color = isEmpty and (T.BorderStrong or T.BorderSubtle) or T.AccentBright, Transparency = isEmpty and 0 or 0.15 }, "Hover")
+    end)
+    btn.MouseLeave:Connect(function()
+        if isListening then return end
+        local isEmpty = (kbObj.Value == "" or kbObj.Value == "NONE")
+        anim.Tween(btn, { BackgroundColor3 = T.InputBg, TextColor3 = isEmpty and T.TextMuted or T.TextPrimary }, "Hover")
+        anim.Tween(bStroke, { Color = isEmpty and T.BorderSubtle or T.Accent, Transparency = isEmpty and 0 or 0.35 }, "Hover")
+    end)
+    btn.MouseButton1Down:Connect(function()
+        anim.Tween(btn, { Size = UDim2.fromOffset(44, 22), Position = UDim2.new(1, -(rightOffset + 46), 0.5, -11) }, "Press")
+    end)
+    btn.MouseButton1Up:Connect(function()
+        anim.Tween(btn, { Size = UDim2.fromOffset(48, 24), Position = UDim2.new(1, -(rightOffset + 48), 0.5, -12) }, 0.14, Enum.EasingStyle.Back)
+    end)
 
     btn.MouseButton1Click:Connect(function()
         if isListening then
@@ -1683,19 +1784,18 @@ local function attachInlineKeybind(ctx, parentRow, bindId, defaultKey, rightOffs
         end
         isListening = true
         btn.Text = "..."
-        btn.TextColor3 = T.AccentBright
-        bStroke.Color = T.AccentBright
-        bStroke.Transparency = 0.1
+        anim.Tween(btn, { BackgroundColor3 = T.AccentDark, TextColor3 = T.AccentBright }, "Press")
+        anim.Tween(bStroke, { Color = T.AccentBright, Transparency = 0.08 }, "Press")
         km:BeginCapture(bindId, function(capturedKey)
             kbObj:Set(capturedKey, false)
-        end, paint)
+        end, function() paint(true) end)
     end)
 
     theme:OnChange(function()
-        if not isListening then paint() end
+        if not isListening then paint(false) end
     end)
 
-    paint()
+    paint(false)
     return kbObj
 end
 
@@ -1713,7 +1813,7 @@ function Controls.Toggle(ctx, windowObj, parent, opts)
     local descStr  = opts.Description or opts.Desc
     local val      = (opts.Default == true) or (opts.CurrentValue == true) or (opts.Value == true)
     local hasDesc  = type(descStr) == "string" and #descStr > 0
-    local rowH     = hasDesc and 48 or 38
+    local rowH     = hasDesc and 52 or 40
 
     local row = ui.Create("TextButton", {
         Name = "Toggle_" .. titleStr,
@@ -1725,18 +1825,8 @@ function Controls.Toggle(ctx, windowObj, parent, opts)
         Text = "",
     }, parent)
     row:SetAttribute("SearchKey", titleStr)
-    ui.Corner(row, 7)
+    ui.Corner(row, 6)
     addBottomDivider(ui, row)
-
-    -- Subtle left active status indicator dot
-    local ind = ui.Create("Frame", {
-        Size = UDim2.fromOffset(4, 14),
-        Position = UDim2.new(0, 4, 0.5, -7),
-        BackgroundColor3 = val and T.AccentBright or T.TrackOff,
-        BackgroundTransparency = val and 0 or 0.5,
-        BorderSizePixel = 0,
-    }, row)
-    ui.Corner(ind, 2)
 
     local rightUsed = 6
     local obj = { Value = val }
@@ -1759,16 +1849,18 @@ function Controls.Toggle(ctx, windowObj, parent, opts)
     local pillW, pillH = 40, 21
     local pill = ui.Create("Frame", {
         Size = UDim2.fromOffset(pillW, pillH),
-        Position = UDim2.new(1, -(rightUsed + pillW), 0.5, -pillH / 2),
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.new(1, -(rightUsed + pillW), 0.5, 0),
         BackgroundColor3 = val and T.Accent or T.TrackOff,
         BorderSizePixel = 0,
     }, row)
     ui.Corner(pill, 11)
-    local pillStroke = ui.Stroke(pill, val and T.AccentBright or T.BorderSubtle, 1, val and 0.35 or 0.90)
+    local pillStroke = ui.Stroke(pill, val and T.AccentBright or (T.BorderStrong or T.BorderSubtle), 1, val and 0.25 or 0)
 
     local knob = ui.Create("Frame", {
         Size = UDim2.fromOffset(15, 15),
-        Position = val and UDim2.fromOffset(22, 3) or UDim2.fromOffset(3, 3),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = val and UDim2.new(0, 29, 0.5, 0) or UDim2.new(0, 10, 0.5, 0),
         BackgroundColor3 = T.TextPrimary,
         BorderSizePixel = 0,
     }, pill)
@@ -1794,9 +1886,15 @@ function Controls.Toggle(ctx, windowObj, parent, opts)
         local cpObj = { Value = curCol }
         function cpObj:Set(col, silent)
             curCol = col; cpObj.Value = col
-            swatch.BackgroundColor3 = col
+            anim.Tween(swatch, { BackgroundColor3 = col }, silent and 0 or "Hover")
             if not silent and opts.ColorCallback then task.spawn(opts.ColorCallback, col) end
         end
+        swatch.MouseEnter:Connect(function()
+            anim.Tween(swatch, { Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, -(rightUsed - 28 + 21), 0.5, -10) }, "Hover", Enum.EasingStyle.Back)
+        end)
+        swatch.MouseLeave:Connect(function()
+            anim.Tween(swatch, { Size = UDim2.fromOffset(20, 18), Position = UDim2.new(1, -(rightUsed - 28 + 20), 0.5, -9) }, "Hover")
+        end)
         swatch.MouseButton1Click:Connect(function()
             openFullColorPickerPopup(ctx, windowObj, swatch, curCol, defCol, function(c) cpObj:Set(c, false) end)
         end)
@@ -1805,11 +1903,11 @@ function Controls.Toggle(ctx, windowObj, parent, opts)
     end
 
     ui.Create("TextLabel", {
-        Size = UDim2.new(1, -(rightUsed + 20), 0, 18),
-        Position = UDim2.new(0, 16, 0, hasDesc and 7 or 10),
+        Size = UDim2.new(1, -(rightUsed + 14), 0, 18),
+        Position = UDim2.new(0, 10, 0, hasDesc and 7 or 11),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -1818,38 +1916,60 @@ function Controls.Toggle(ctx, windowObj, parent, opts)
 
     if hasDesc then
         ui.Create("TextLabel", {
-            Size = UDim2.new(1, -(rightUsed + 20), 0, 14),
-            Position = UDim2.new(0, 16, 0, 26),
+            Size = UDim2.new(1, -(rightUsed + 14), 0, 15),
+            Position = UDim2.new(0, 10, 0, 27),
             BackgroundTransparency = 1,
             Font = Enum.Font.Gotham,
-            TextSize = 11,
-            TextColor3 = T.TextMuted,
+            TextSize = 12,
+            TextColor3 = T.TextSecondary,
             TextXAlignment = Enum.TextXAlignment.Left,
             TextTruncate = Enum.TextTruncate.AtEnd,
             Text = descStr,
         }, row)
     end
 
+    local renderGen = 0
     local function renderState(animated)
+        renderGen = renderGen + 1
+        local myGen = renderGen
         local dur = animated and "Toggle" or 0
         anim.Tween(pill, { BackgroundColor3 = val and T.Accent or T.TrackOff }, dur)
-        anim.Tween(knob, { Position = val and UDim2.fromOffset(22, 3) or UDim2.fromOffset(3, 3) }, dur)
-        anim.Tween(ind, { BackgroundColor3 = val and T.AccentBright or T.TrackOff, BackgroundTransparency = val and 0 or 0.55 }, dur)
-        pillStroke.Color = val and T.AccentBright or T.BorderSubtle
-        pillStroke.Transparency = val and 0.35 or 0.90
+        anim.Tween(knob, { Position = val and UDim2.new(0, 29, 0.5, 0) or UDim2.new(0, 10, 0.5, 0) }, dur, Enum.EasingStyle.Back)
+        anim.Tween(pillStroke, {
+            Color = val and T.AccentBright or (T.BorderStrong or T.BorderSubtle),
+            Transparency = val and 0.25 or 0,
+        }, dur)
+        if animated and anim.Enabled ~= false then
+            anim.Tween(knob, { Size = UDim2.fromOffset(18, 13) }, 0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, function()
+                if myGen == renderGen and knob.Parent then
+                    anim.Tween(knob, { Size = UDim2.fromOffset(15, 15) }, 0.14, Enum.EasingStyle.Back)
+                end
+            end)
+        else
+            knob.Size = UDim2.fromOffset(15, 15)
+        end
     end
 
     function obj:Set(v, silent)
         val = (v == true)
         obj.Value = val
-        renderState(true)
+        renderState(not silent)
         if not silent and opts.Callback then task.spawn(opts.Callback, val) end
     end
 
     theme:OnChange(function() renderState(false) end)
 
-    row.MouseEnter:Connect(function() anim.Tween(row, { BackgroundTransparency = 0.65 }, "Hover") end)
-    row.MouseLeave:Connect(function() anim.Tween(row, { BackgroundTransparency = 1 }, "Hover") end)
+    row.MouseEnter:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 0.45 }, "Hover")
+        anim.Tween(pillStroke, { Transparency = val and 0.1 or 0 }, "Hover")
+    end)
+    row.MouseLeave:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 1 }, "Hover")
+        anim.Tween(pillStroke, { Transparency = val and 0.25 or 0 }, "Hover")
+    end)
+    row.MouseButton1Down:Connect(function()
+        anim.Tween(knob, { Size = UDim2.fromOffset(17, 14) }, "Press")
+    end)
     row.MouseButton1Click:Connect(function() obj:Set(not val) end)
 
     renderState(false)
@@ -1871,7 +1991,7 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
     local descStr  = opts.Description or opts.Desc
     local hasDesc  = (type(descStr) == "string" and descStr ~= "")
     local val      = (opts.Default == true) or (opts.CurrentValue == true)
-    local rowH     = hasDesc and 44 or 34
+    local rowH     = hasDesc and 50 or 38
 
     local row = ui.Create("TextButton", {
         Name = "Checkbox_" .. rawName,
@@ -1883,17 +2003,18 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
         Text = "",
     }, parent)
     row:SetAttribute("SearchKey", titleStr .. " " .. rawName .. (hasDesc and (" " .. tostring(descStr)) or ""))
-    ui.Corner(row, 7)
+    ui.Corner(row, 6)
     addBottomDivider(ui, row)
 
     local box = ui.Create("Frame", {
         Size = UDim2.fromOffset(17, 17),
-        Position = UDim2.new(0, 8, 0.5, -8.5),
-        BackgroundColor3 = val and T.Accent or Color3.fromRGB(16, 16, 19),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0, 16.5, 0.5, 0),
+        BackgroundColor3 = val and T.Accent or T.InputBg,
         BorderSizePixel = 0,
     }, row)
     ui.Corner(box, 5)
-    local boxStroke = ui.Stroke(box, val and T.AccentBright or T.BorderSubtle, 1, val and 0.30 or 0.85)
+    local boxStroke = ui.Stroke(box, val and T.AccentBright or (T.BorderStrong or T.BorderSubtle), 1, val and 0.25 or 0.1)
 
     local mark = ui.Create("TextLabel", {
         Size = UDim2.new(1, 0, 1, 0),
@@ -1901,15 +2022,16 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
         Font = Enum.Font.GothamBold,
         TextSize = 11,
         TextColor3 = T.TextPrimary,
-        Text = val and "✓" or "",
+        TextTransparency = val and 0 or 1,
+        Text = "✓",
     }, box)
 
     ui.Create("TextLabel", {
         Size = UDim2.new(1, -40, 0, 18),
-        Position = UDim2.new(0, 34, 0, hasDesc and 5 or math.floor((rowH - 18) * 0.5)),
+        Position = UDim2.new(0, 34, 0, hasDesc and 6 or math.floor((rowH - 18) * 0.5)),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -1918,12 +2040,12 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
 
     if hasDesc then
         ui.Create("TextLabel", {
-            Size = UDim2.new(1, -40, 0, 14),
-            Position = UDim2.new(0, 34, 0, 24),
+            Size = UDim2.new(1, -40, 0, 15),
+            Position = UDim2.new(0, 34, 0, 26),
             BackgroundTransparency = 1,
             Font = Enum.Font.Gotham,
-            TextSize = 10,
-            TextColor3 = T.TextMuted,
+            TextSize = 12,
+            TextColor3 = T.TextSecondary,
             TextXAlignment = Enum.TextXAlignment.Left,
             TextTruncate = Enum.TextTruncate.AtEnd,
             Text = tostring(descStr),
@@ -1931,21 +2053,45 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
     end
 
     local obj = { Value = val, Row = row }
+    local cbGen = 0
     local function paint(animated)
-        anim.Tween(box, { BackgroundColor3 = val and T.Accent or Color3.fromRGB(16, 16, 19) }, animated and "Toggle" or 0)
-        mark.Text = val and "✓" or ""
-        boxStroke.Color = val and T.AccentBright or T.BorderSubtle
-        boxStroke.Transparency = val and 0.30 or 0.85
+        cbGen = cbGen + 1
+        local myGen = cbGen
+        local dur = animated and "Toggle" or 0
+        anim.Tween(box, { BackgroundColor3 = val and T.Accent or T.InputBg }, dur)
+        anim.Tween(mark, { TextTransparency = val and 0 or 1 }, animated and 0.14 or 0)
+        anim.Tween(boxStroke, {
+            Color = val and T.AccentBright or (T.BorderStrong or T.BorderSubtle),
+            Transparency = val and 0.25 or 0.1,
+        }, dur)
+        if animated and anim.Enabled ~= false then
+            anim.Tween(box, { Size = val and UDim2.fromOffset(19, 19) or UDim2.fromOffset(15, 15) }, 0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, function()
+                if myGen == cbGen and box.Parent then
+                    anim.Tween(box, { Size = UDim2.fromOffset(17, 17) }, 0.14, Enum.EasingStyle.Back)
+                end
+            end)
+        else
+            box.Size = UDim2.fromOffset(17, 17)
+        end
     end
 
     function obj:Set(v, silent)
-        val = (v == true); obj.Value = val; paint(true)
+        val = (v == true); obj.Value = val; paint(not silent)
         if not silent and opts.Callback then task.spawn(opts.Callback, val) end
     end
 
     theme:OnChange(function() paint(false) end)
-    row.MouseEnter:Connect(function() anim.Tween(row, { BackgroundTransparency = 0.65 }, "Hover") end)
-    row.MouseLeave:Connect(function() anim.Tween(row, { BackgroundTransparency = 1 }, "Hover") end)
+    row.MouseEnter:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 0.45 }, "Hover")
+        if not val then anim.Tween(boxStroke, { Color = T.Accent, Transparency = 0.45 }, "Hover") end
+    end)
+    row.MouseLeave:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 1 }, "Hover")
+        anim.Tween(boxStroke, { Color = val and T.AccentBright or (T.BorderStrong or T.BorderSubtle), Transparency = val and 0.25 or 0.1 }, "Hover")
+    end)
+    row.MouseButton1Down:Connect(function()
+        anim.Tween(box, { Size = UDim2.fromOffset(15, 15) }, "Press")
+    end)
     row.MouseButton1Click:Connect(function() obj:Set(not val) end)
     return obj
 end
@@ -1984,7 +2130,7 @@ function Controls.Slider(ctx, windowObj, parent, opts)
         Position = UDim2.new(0, 8, 0, 6),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -1996,7 +2142,7 @@ function Controls.Slider(ctx, windowObj, parent, opts)
         Position = UDim2.new(1, -122, 0, 6),
         BackgroundTransparency = 1,
         Font = Enum.Font.RobotoMono,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Right,
         Text = "",
@@ -2006,7 +2152,7 @@ function Controls.Slider(ctx, windowObj, parent, opts)
         local b = ui.Create("TextButton", {
             Size = UDim2.fromOffset(20, 18),
             Position = UDim2.new(1, offX, 0, 6),
-            BackgroundColor3 = Color3.fromRGB(20, 20, 24),
+            BackgroundColor3 = T.SurfaceElevated,
             BorderSizePixel = 0,
             Font = Enum.Font.GothamBold,
             TextSize = 11,
@@ -2015,9 +2161,21 @@ function Controls.Slider(ctx, windowObj, parent, opts)
             AutoButtonColor = false,
         }, row)
         ui.Corner(b, 5)
-        ui.Stroke(b, T.BorderSubtle, 1, 0.90)
-        b.MouseEnter:Connect(function() anim.Tween(b, { BackgroundColor3 = T.SurfaceHover, TextColor3 = T.TextPrimary }, "Hover") end)
-        b.MouseLeave:Connect(function() anim.Tween(b, { BackgroundColor3 = Color3.fromRGB(20, 20, 24), TextColor3 = T.TextSecondary }, "Hover") end)
+        local sbStroke = ui.Stroke(b, T.BorderSubtle, 1, 0)
+        b.MouseEnter:Connect(function()
+            anim.Tween(b, { BackgroundColor3 = T.SurfaceHover, TextColor3 = T.TextPrimary }, "Hover")
+            anim.Tween(sbStroke, { Color = T.BorderStrong or T.BorderSubtle }, "Hover")
+        end)
+        b.MouseLeave:Connect(function()
+            anim.Tween(b, { BackgroundColor3 = T.SurfaceElevated, TextColor3 = T.TextSecondary, Size = UDim2.fromOffset(20, 18), Position = UDim2.new(1, offX, 0, 6) }, "Hover")
+            anim.Tween(sbStroke, { Color = T.BorderSubtle }, "Hover")
+        end)
+        b.MouseButton1Down:Connect(function()
+            anim.Tween(b, { Size = UDim2.fromOffset(18, 16), Position = UDim2.new(1, offX + 1, 0, 7), BackgroundColor3 = T.AccentDark }, "Press")
+        end)
+        b.MouseButton1Up:Connect(function()
+            anim.Tween(b, { Size = UDim2.fromOffset(20, 18), Position = UDim2.new(1, offX, 0, 6), BackgroundColor3 = T.SurfaceHover }, 0.14, Enum.EasingStyle.Back)
+        end)
         return b
     end
     local minusBtn = makeStepBtn("-", -48)
@@ -2037,14 +2195,14 @@ function Controls.Slider(ctx, windowObj, parent, opts)
         BackgroundColor3 = T.TrackOff,
         BorderSizePixel = 0,
     }, trackHit)
-    ui.Corner(track, 2)
+    ui.Corner(track, 3)
 
     local fill = ui.Create("Frame", {
         Size = UDim2.new(0, 0, 1, 0),
         BackgroundColor3 = T.AccentBright,
         BorderSizePixel = 0,
     }, track)
-    ui.Corner(fill, 2)
+    ui.Corner(fill, 3)
     theme:Bind(fill, "BackgroundColor3", "AccentBright")
 
     local thumb = ui.Create("Frame", {
@@ -2054,7 +2212,7 @@ function Controls.Slider(ctx, windowObj, parent, opts)
         BackgroundColor3 = T.TextPrimary,
         BorderSizePixel = 0,
     }, track)
-    ui.Corner(thumb, 7)
+    ui.Corner(thumb, 8)
     local thumbStroke = ui.Stroke(thumb, T.Accent, 1.5, 0.15)
     theme:Bind(thumbStroke, "Color", "Accent")
 
@@ -2083,14 +2241,40 @@ function Controls.Slider(ctx, windowObj, parent, opts)
         obj:Set(mn + pct * (mx - mn))
     end
 
-    trackHit.MouseEnter:Connect(function() anim.Tween(thumb, { Size = UDim2.fromOffset(16, 16) }, "Hover", Enum.EasingStyle.Back) end)
-    trackHit.MouseLeave:Connect(function() anim.Tween(thumb, { Size = UDim2.fromOffset(13, 13) }, "Hover") end)
+    local draggingSlider = false
+    row.MouseEnter:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 0.55 }, "Hover")
+    end)
+    row.MouseLeave:Connect(function()
+        if not draggingSlider then anim.Tween(row, { BackgroundTransparency = 1 }, "Hover") end
+    end)
+    trackHit.MouseEnter:Connect(function()
+        anim.Tween(thumb, { Size = UDim2.fromOffset(16, 16) }, "Hover", Enum.EasingStyle.Back)
+        anim.Tween(track, { Size = UDim2.new(1, 0, 0, 6), Position = UDim2.new(0, 0, 0.5, -3) }, "Hover")
+        anim.Tween(thumbStroke, { Transparency = 0 }, "Hover")
+        anim.Tween(valLbl, { TextColor3 = T.AccentBright }, "Hover")
+    end)
+    trackHit.MouseLeave:Connect(function()
+        if draggingSlider then return end
+        anim.Tween(thumb, { Size = UDim2.fromOffset(13, 13) }, "Hover")
+        anim.Tween(track, { Size = UDim2.new(1, 0, 0, 4), Position = UDim2.new(0, 0, 0.5, -2) }, "Hover")
+        anim.Tween(thumbStroke, { Transparency = 0.15 }, "Hover")
+        anim.Tween(valLbl, { TextColor3 = T.TextPrimary }, "Hover")
+    end)
     trackHit.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            anim.Tween(thumb, { Size = UDim2.fromOffset(17, 17) }, "Press", Enum.EasingStyle.Back)
+            draggingSlider = true
+            anim.Tween(thumb, { Size = UDim2.fromOffset(18, 18) }, "Press", Enum.EasingStyle.Back)
+            anim.Tween(track, { Size = UDim2.new(1, 0, 0, 6), Position = UDim2.new(0, 0, 0.5, -3) }, "Press")
+            anim.Tween(valLbl, { TextColor3 = T.AccentBright }, "Press")
             setFromX(input.Position.X)
             inp:BeginDrag(function(m) setFromX(m.Position.X) end, function()
+                draggingSlider = false
                 anim.Tween(thumb, { Size = UDim2.fromOffset(13, 13) }, "Hover")
+                anim.Tween(track, { Size = UDim2.new(1, 0, 0, 4), Position = UDim2.new(0, 0, 0.5, -2) }, "Hover")
+                anim.Tween(thumbStroke, { Transparency = 0.15 }, "Hover")
+                anim.Tween(valLbl, { TextColor3 = T.TextPrimary }, "Hover")
+                anim.Tween(row, { BackgroundTransparency = 1 }, "Hover")
             end)
         end
     end)
@@ -2120,7 +2304,7 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
 
     local row = ui.Create("TextButton", {
         Name = "Dropdown_" .. titleStr,
-        Size = UDim2.new(1, 0, 0, 40),
+        Size = UDim2.new(1, 0, 0, 42),
         BackgroundColor3 = T.SurfaceHover,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -2128,7 +2312,7 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
         Text = "",
     }, parent)
     row:SetAttribute("SearchKey", titleStr)
-    ui.Corner(row, 7)
+    ui.Corner(row, 6)
     addBottomDivider(ui, row)
 
     ui.Create("TextLabel", {
@@ -2136,7 +2320,7 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
         Position = UDim2.new(0, 8, 0, 0),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -2146,18 +2330,18 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
     local pill = ui.Create("Frame", {
         Size = UDim2.new(0.52, -8, 0, 26),
         Position = UDim2.new(0.48, 2, 0.5, -13),
-        BackgroundColor3 = Color3.fromRGB(18, 18, 21),
+        BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
     }, row)
     ui.Corner(pill, 6)
-    ui.Stroke(pill, T.BorderSubtle, 1, 0.88)
+    local pillStroke = ui.Stroke(pill, T.BorderSubtle, 1, 0)
 
     local valLbl = ui.Create("TextLabel", {
         Size = UDim2.new(1, -24, 1, 0),
         Position = UDim2.new(0, 8, 0, 0),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -2236,13 +2420,13 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
             Name = "ObsidianDropdownPopup",
             Size = UDim2.fromOffset(pw, 0),
             Position = UDim2.fromOffset(px, py),
-            BackgroundColor3 = Color3.fromRGB(11, 11, 13),
+            BackgroundColor3 = T.Surface,
             BorderSizePixel = 0,
             ZIndex = 140,
             ClipsDescendants = true,
         }, win)
         ui.Corner(popup, 8)
-        ui.Stroke(popup, T.Accent, 1.1, 0.38)
+        ui.Stroke(popup, T.BorderStrong or Color3.fromRGB(56, 56, 64), 1, 0)
 
         local searchBox = nil
         if showSearch then
@@ -2252,7 +2436,7 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
                 BackgroundColor3 = T.SurfaceElevated,
                 BorderSizePixel = 0,
                 Font = Enum.Font.Gotham,
-                TextSize = 11,
+                TextSize = 12,
                 TextColor3 = T.TextPrimary,
                 PlaceholderText = "Filter options...",
                 PlaceholderColor3 = T.TextMuted,
@@ -2283,10 +2467,10 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
             local isSel = (sVal == tostring(selected))
             local b = ui.Create("TextButton", {
                 Size = UDim2.new(1, -4, 0, 26),
-                BackgroundColor3 = isSel and T.AccentDark or Color3.fromRGB(16, 16, 19),
+                BackgroundColor3 = isSel and T.AccentDark or T.Surface,
                 BorderSizePixel = 0,
                 Font = isSel and Enum.Font.GothamSemibold or Enum.Font.Gotham,
-                TextSize = 11,
+                TextSize = 12,
                 TextColor3 = isSel and T.TextPrimary or T.TextSecondary,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 TextTruncate = Enum.TextTruncate.AtEnd,
@@ -2299,7 +2483,10 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
                 if sVal ~= tostring(selected) then anim.Tween(b, { BackgroundColor3 = T.SurfaceHover, TextColor3 = T.TextPrimary }, "Hover") end
             end)
             b.MouseLeave:Connect(function()
-                if sVal ~= tostring(selected) then anim.Tween(b, { BackgroundColor3 = Color3.fromRGB(16, 16, 19), TextColor3 = T.TextSecondary }, "Hover") end
+                if sVal ~= tostring(selected) then anim.Tween(b, { BackgroundColor3 = T.Surface, TextColor3 = T.TextSecondary }, "Hover") end
+            end)
+            b.MouseButton1Down:Connect(function()
+                anim.Tween(b, { BackgroundColor3 = T.AccentDark, TextColor3 = T.TextPrimary }, "Press")
             end)
             b.MouseButton1Click:Connect(function()
                 obj:Set(sVal)
@@ -2318,16 +2505,24 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
         end
 
         anim.Tween(chevBox, { Rotation = 180 }, "Dropdown")
+        anim.Tween(chevL1, { BackgroundColor3 = T.AccentBright }, "Hover")
+        anim.Tween(chevL2, { BackgroundColor3 = T.AccentBright }, "Hover")
+        anim.Tween(pillStroke, { Color = T.Accent, Transparency = 0.25 }, "Hover")
         anim.Tween(popup, { Size = UDim2.fromOffset(pw, totalH) }, "Dropdown")
 
+        local unbindOutside = bindPopupOutsideDismiss(windowObj, popup, row)
         windowObj._activePopup = popup
         windowObj._activePopupOwner = row
         windowObj._closeActivePopup = function()
+            if unbindOutside then unbindOutside(); unbindOutside = nil end
             anim.Tween(chevBox, { Rotation = 0 }, "Dropdown")
+            anim.Tween(chevL1, { BackgroundColor3 = T.TextSecondary }, "Hover")
+            anim.Tween(chevL2, { BackgroundColor3 = T.TextSecondary }, "Hover")
+            anim.Tween(pillStroke, { Color = T.BorderSubtle, Transparency = 0 }, "Hover")
             local p = popup
             popup = nil
             if p and p.Parent then
-                anim.Tween(p, { Size = UDim2.fromOffset(pw, 0) }, 0.14, Enum.EasingStyle.Quint, Enum.EasingDirection.In, function()
+                anim.Tween(p, { Size = UDim2.fromOffset(pw, 0) }, 0.13, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, function()
                     if p and p.Parent then pcall(function() p:Destroy() end) end
                 end)
             end
@@ -2337,8 +2532,16 @@ function Controls.Dropdown(ctx, windowObj, parent, opts)
         end
     end
 
-    row.MouseEnter:Connect(function() anim.Tween(row, { BackgroundTransparency = 0.65 }, "Hover") end)
-    row.MouseLeave:Connect(function() anim.Tween(row, { BackgroundTransparency = 1 }, "Hover") end)
+    row.MouseEnter:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 0.45 }, "Hover")
+        anim.Tween(pill, { BackgroundColor3 = T.SurfaceHover }, "Hover")
+        anim.Tween(pillStroke, { Color = T.BorderStrong or T.BorderSubtle }, "Hover")
+    end)
+    row.MouseLeave:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 1 }, "Hover")
+        anim.Tween(pill, { BackgroundColor3 = T.SurfaceElevated }, "Hover")
+        anim.Tween(pillStroke, { Color = (windowObj._activePopupOwner == row) and T.Accent or T.BorderSubtle }, "Hover")
+    end)
     row.MouseButton1Click:Connect(openPopup)
     return obj
 end
@@ -2362,7 +2565,7 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
 
     local row = ui.Create("TextButton", {
         Name = "MultiDropdown_" .. titleStr,
-        Size = UDim2.new(1, 0, 0, 40),
+        Size = UDim2.new(1, 0, 0, 42),
         BackgroundColor3 = T.SurfaceHover,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -2370,7 +2573,7 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
         Text = "",
     }, parent)
     row:SetAttribute("SearchKey", titleStr)
-    ui.Corner(row, 7)
+    ui.Corner(row, 6)
     addBottomDivider(ui, row)
 
     ui.Create("TextLabel", {
@@ -2378,7 +2581,7 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
         Position = UDim2.new(0, 8, 0, 0),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -2388,23 +2591,48 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
     local pill = ui.Create("Frame", {
         Size = UDim2.new(0.53, -8, 0, 26),
         Position = UDim2.new(0.47, 2, 0.5, -13),
-        BackgroundColor3 = Color3.fromRGB(18, 18, 21),
+        BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
     }, row)
     ui.Corner(pill, 6)
-    ui.Stroke(pill, T.BorderSubtle, 1, 0.88)
+    local mdPillStroke = ui.Stroke(pill, T.BorderSubtle, 1, 0)
 
     local summaryLbl = ui.Create("TextLabel", {
-        Size = UDim2.new(1, -20, 1, 0),
+        Size = UDim2.new(1, -26, 1, 0),
         Position = UDim2.new(0, 8, 0, 0),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
         Text = "None",
     }, pill)
+
+    local mdChevBox = ui.Create("Frame", {
+        Size = UDim2.fromOffset(16, 16),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(1, -12, 0.5, 0),
+        BackgroundTransparency = 1,
+    }, pill)
+    local mdChevL1 = ui.Create("Frame", {
+        Size = UDim2.fromOffset(6, 1.8),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromOffset(6, 8),
+        BackgroundColor3 = T.TextSecondary,
+        BorderSizePixel = 0,
+        Rotation = 42,
+    }, mdChevBox)
+    ui.Corner(mdChevL1, 1)
+    local mdChevL2 = ui.Create("Frame", {
+        Size = UDim2.fromOffset(6, 1.8),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromOffset(10, 8),
+        BackgroundColor3 = T.TextSecondary,
+        BorderSizePixel = 0,
+        Rotation = -42,
+    }, mdChevBox)
+    ui.Corner(mdChevL2, 1)
 
     local function getSelectedList()
         local out = {}
@@ -2455,13 +2683,13 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
             Name = "ObsidianMultiDropdownPopup",
             Size = UDim2.fromOffset(pw, 0),
             Position = UDim2.fromOffset(px, py),
-            BackgroundColor3 = Color3.fromRGB(11, 11, 13),
+            BackgroundColor3 = T.Surface,
             BorderSizePixel = 0,
             ZIndex = 140,
             ClipsDescendants = true,
         }, win)
         ui.Corner(popup, 8)
-        ui.Stroke(popup, T.Accent, 1.1, 0.38)
+        ui.Stroke(popup, T.BorderStrong or Color3.fromRGB(56, 56, 64), 1, 0)
 
         local searchBox = ui.Create("TextBox", {
             Size = UDim2.new(1, -68, 0, 24),
@@ -2469,7 +2697,7 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
             BackgroundColor3 = T.SurfaceElevated,
             BorderSizePixel = 0,
             Font = Enum.Font.Gotham,
-            TextSize = 11,
+            TextSize = 12,
             TextColor3 = T.TextPrimary,
             PlaceholderText = "Search...",
             PlaceholderColor3 = T.TextMuted,
@@ -2508,31 +2736,41 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
         ui.Create("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
 
         local items = {}
-        local function paintBtn(btn, key)
+        local function paintBtn(btn, key, animate)
             local on = selected[key] == true
-            btn.BackgroundColor3 = on and T.AccentDark or Color3.fromRGB(16, 16, 19)
-            btn.TextColor3 = on and T.TextPrimary or T.TextSecondary
             btn.Text = (on and "  ✓ " or "    ") .. key
+            if animate then
+                anim.Tween(btn, { BackgroundColor3 = on and T.AccentDark or T.Surface, TextColor3 = on and T.TextPrimary or T.TextSecondary }, "Hover")
+            else
+                btn.BackgroundColor3 = on and T.AccentDark or T.Surface
+                btn.TextColor3 = on and T.TextPrimary or T.TextSecondary
+            end
         end
 
         for _, optVal in ipairs(values) do
             local key = tostring(optVal)
             local b = ui.Create("TextButton", {
                 Size = UDim2.new(1, -4, 0, 26),
-                BackgroundColor3 = Color3.fromRGB(16, 16, 19),
+                BackgroundColor3 = T.Surface,
                 BorderSizePixel = 0,
                 Font = Enum.Font.GothamMedium,
-                TextSize = 11,
+                TextSize = 12,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 TextTruncate = Enum.TextTruncate.AtEnd,
                 AutoButtonColor = false,
                 ZIndex = 142,
             }, scroll)
             ui.Corner(b, 5)
-            paintBtn(b, key)
+            paintBtn(b, key, false)
+            b.MouseEnter:Connect(function()
+                if not selected[key] then anim.Tween(b, { BackgroundColor3 = T.SurfaceHover, TextColor3 = T.TextPrimary }, "Hover") end
+            end)
+            b.MouseLeave:Connect(function()
+                if not selected[key] then anim.Tween(b, { BackgroundColor3 = T.Surface, TextColor3 = T.TextSecondary }, "Hover") end
+            end)
             b.MouseButton1Click:Connect(function()
                 selected[key] = not selected[key]
-                paintBtn(b, key)
+                paintBtn(b, key, true)
                 obj.Value = getSelectedList()
                 updateSummary()
                 if opts.Callback then task.spawn(opts.Callback, obj.Value) end
@@ -2540,9 +2778,11 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
             table.insert(items, { btn = b, key = key, lower = key:lower() })
         end
 
+        clearBtn.MouseEnter:Connect(function() anim.Tween(clearBtn, { BackgroundColor3 = T.Accent }, "Hover") end)
+        clearBtn.MouseLeave:Connect(function() anim.Tween(clearBtn, { BackgroundColor3 = T.AccentDark }, "Hover") end)
         clearBtn.MouseButton1Click:Connect(function()
             table.clear(selected)
-            for _, it in ipairs(items) do paintBtn(it.btn, it.key) end
+            for _, it in ipairs(items) do paintBtn(it.btn, it.key, true) end
             obj.Value = {}
             updateSummary()
             if opts.Callback then task.spawn(opts.Callback, obj.Value) end
@@ -2555,15 +2795,40 @@ function Controls.MultiDropdown(ctx, windowObj, parent, opts)
             end
         end)
 
+        anim.Tween(mdChevBox, { Rotation = 180 }, "Dropdown")
+        anim.Tween(mdChevL1, { BackgroundColor3 = T.AccentBright }, "Hover")
+        anim.Tween(mdChevL2, { BackgroundColor3 = T.AccentBright }, "Hover")
+        anim.Tween(mdPillStroke, { Color = T.Accent, Transparency = 0.25 }, "Hover")
         anim.Tween(popup, { Size = UDim2.fromOffset(pw, ph) }, "Dropdown")
+        local unbindOutside = bindPopupOutsideDismiss(windowObj, popup, row)
         windowObj._activePopup = popup
         windowObj._activePopupOwner = row
         windowObj._closeActivePopup = function()
-            if popup and popup.Parent then pcall(function() popup:Destroy() end) end
+            if unbindOutside then unbindOutside(); unbindOutside = nil end
+            anim.Tween(mdChevBox, { Rotation = 0 }, "Dropdown")
+            anim.Tween(mdChevL1, { BackgroundColor3 = T.TextSecondary }, "Hover")
+            anim.Tween(mdChevL2, { BackgroundColor3 = T.TextSecondary }, "Hover")
+            anim.Tween(mdPillStroke, { Color = T.BorderSubtle, Transparency = 0 }, "Hover")
+            local p = popup
+            popup = nil
+            if p and p.Parent then
+                anim.Tween(p, { Size = UDim2.fromOffset(pw, 0) }, 0.13, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, function()
+                    if p and p.Parent then pcall(function() p:Destroy() end) end
+                end)
+            end
             windowObj._activePopup = nil
             windowObj._activePopupOwner = nil
             windowObj._closeActivePopup = nil
         end
+    end)
+
+    row.MouseEnter:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 0.45 }, "Hover")
+        anim.Tween(pill, { BackgroundColor3 = T.SurfaceHover }, "Hover")
+    end)
+    row.MouseLeave:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 1 }, "Hover")
+        anim.Tween(pill, { BackgroundColor3 = T.SurfaceElevated }, "Hover")
     end)
 
     return obj
@@ -2585,7 +2850,7 @@ function Controls.ColorPicker(ctx, windowObj, parent, opts)
 
     local row = ui.Create("TextButton", {
         Name = "ColorPicker_" .. titleStr,
-        Size = UDim2.new(1, 0, 0, 38),
+        Size = UDim2.new(1, 0, 0, 40),
         BackgroundColor3 = T.SurfaceHover,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -2593,7 +2858,7 @@ function Controls.ColorPicker(ctx, windowObj, parent, opts)
         Text = "",
     }, parent)
     row:SetAttribute("SearchKey", titleStr)
-    ui.Corner(row, 7)
+    ui.Corner(row, 6)
     addBottomDivider(ui, row)
 
     ui.Create("TextLabel", {
@@ -2601,7 +2866,7 @@ function Controls.ColorPicker(ctx, windowObj, parent, opts)
         Position = UDim2.new(0, 8, 0, 0),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = titleStr,
@@ -2612,7 +2877,7 @@ function Controls.ColorPicker(ctx, windowObj, parent, opts)
         Position = UDim2.new(1, -104, 0.5, -9),
         BackgroundTransparency = 1,
         Font = Enum.Font.RobotoMono,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextSecondary,
         TextXAlignment = Enum.TextXAlignment.Right,
         Text = colorToHex(current),
@@ -2625,18 +2890,28 @@ function Controls.ColorPicker(ctx, windowObj, parent, opts)
         BorderSizePixel = 0,
     }, row)
     ui.Corner(swatch, 5)
-    ui.Stroke(swatch, T.TextPrimary, 1, 0.55)
+    local swColStroke = ui.Stroke(swatch, T.TextPrimary, 1, 0.55)
 
     local obj = { Value = current }
     function obj:Set(col, silent)
         current = col; obj.Value = col
-        swatch.BackgroundColor3 = col
+        anim.Tween(swatch, { BackgroundColor3 = col }, silent and 0 or "Hover")
         hexLbl.Text = colorToHex(col)
         if not silent and opts.Callback then task.spawn(opts.Callback, col) end
     end
 
-    row.MouseEnter:Connect(function() anim.Tween(row, { BackgroundTransparency = 0.65 }, "Hover") end)
-    row.MouseLeave:Connect(function() anim.Tween(row, { BackgroundTransparency = 1 }, "Hover") end)
+    row.MouseEnter:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 0.45 }, "Hover")
+        anim.Tween(swatch, { Size = UDim2.fromOffset(27, 20), Position = UDim2.new(1, -35.5, 0.5, -10) }, "Hover", Enum.EasingStyle.Back)
+        anim.Tween(swColStroke, { Transparency = 0.2 }, "Hover")
+        anim.Tween(hexLbl, { TextColor3 = T.TextPrimary }, "Hover")
+    end)
+    row.MouseLeave:Connect(function()
+        anim.Tween(row, { BackgroundTransparency = 1 }, "Hover")
+        anim.Tween(swatch, { Size = UDim2.fromOffset(24, 18), Position = UDim2.new(1, -34, 0.5, -9) }, "Hover")
+        anim.Tween(swColStroke, { Transparency = 0.55 }, "Hover")
+        anim.Tween(hexLbl, { TextColor3 = T.TextSecondary }, "Hover")
+    end)
     row.MouseButton1Click:Connect(function()
         openFullColorPickerPopup(ctx, windowObj, row, current, default, function(c) obj:Set(c, false) end)
     end)
@@ -2654,7 +2929,7 @@ function Controls.Keybind(ctx, windowObj, parent, opts)
     local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Keybind")
     local row = ui.Create("Frame", {
         Name = "Keybind_" .. titleStr,
-        Size = UDim2.new(1, 0, 0, 38),
+        Size = UDim2.new(1, 0, 0, 40),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
     }, parent)
@@ -2666,7 +2941,7 @@ function Controls.Keybind(ctx, windowObj, parent, opts)
         Position = UDim2.new(0, 8, 0, 0),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = titleStr,
@@ -2692,7 +2967,7 @@ function Controls.Button(ctx, windowObj, parent, opts)
 
     local wrap = ui.Create("Frame", {
         Name = "ButtonWrap_" .. titleStr,
-        Size = UDim2.new(1, 0, 0, hasDesc and 50 or 38),
+        Size = UDim2.new(1, 0, 0, hasDesc and 54 or 40),
         BackgroundTransparency = 1,
     }, parent)
     wrap:SetAttribute("SearchKey", titleStr)
@@ -2701,21 +2976,21 @@ function Controls.Button(ctx, windowObj, parent, opts)
         Name = "Button_" .. titleStr,
         Size = UDim2.new(1, 0, 1, -4),
         Position = UDim2.fromOffset(0, 2),
-        BackgroundColor3 = isAccent and T.AccentDark or Color3.fromRGB(20, 20, 23),
+        BackgroundColor3 = isAccent and T.AccentDark or T.SurfaceElevated,
         BorderSizePixel = 0,
         AutoButtonColor = false,
         Text = "",
     }, wrap)
-    ui.Corner(row, 7)
-    local bStroke = ui.Stroke(row, isAccent and T.Accent or T.BorderSubtle, 1, isAccent and 0.45 or 0.90)
+    ui.Corner(row, 6)
+    local bStroke = ui.Stroke(row, isAccent and T.Accent or T.BorderSubtle, 1, isAccent and 0.35 or 0)
 
     local titleRightPad = opts.Keybind and -76 or -36
     ui.Create("TextLabel", {
-        Size = UDim2.new(1, titleRightPad, 0, 17),
-        Position = UDim2.new(0, 12, 0, hasDesc and 6 or 8),
+        Size = UDim2.new(1, titleRightPad, 0, 18),
+        Position = UDim2.new(0, 12, 0, hasDesc and 7 or 9),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamSemibold,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -2724,11 +2999,11 @@ function Controls.Button(ctx, windowObj, parent, opts)
 
     if hasDesc then
         ui.Create("TextLabel", {
-            Size = UDim2.new(1, titleRightPad, 0, 13),
-            Position = UDim2.new(0, 12, 0, 24),
+            Size = UDim2.new(1, titleRightPad, 0, 15),
+            Position = UDim2.new(0, 12, 0, 27),
             BackgroundTransparency = 1,
             Font = Enum.Font.Gotham,
-            TextSize = 11,
+            TextSize = 12,
             TextColor3 = T.TextSecondary,
             TextXAlignment = Enum.TextXAlignment.Left,
             TextTruncate = Enum.TextTruncate.AtEnd,
@@ -2758,20 +3033,18 @@ function Controls.Button(ctx, windowObj, parent, opts)
     end
 
     row.MouseEnter:Connect(function()
-        anim.Tween(row, { BackgroundColor3 = isAccent and T.Accent or Color3.fromRGB(28, 22, 24) }, "Hover")
-        bStroke.Color = T.Accent
-        bStroke.Transparency = 0.45
+        anim.Tween(row, { BackgroundColor3 = isAccent and T.Accent or T.SurfaceHover }, "Hover")
+        anim.Tween(bStroke, { Color = isAccent and T.AccentBright or (T.BorderStrong or T.BorderSubtle), Transparency = 0 }, "Hover")
     end)
     row.MouseLeave:Connect(function()
-        anim.Tween(row, { BackgroundColor3 = isAccent and T.AccentDark or Color3.fromRGB(20, 20, 23) }, "Hover")
-        bStroke.Color = isAccent and T.Accent or T.BorderSubtle
-        bStroke.Transparency = isAccent and 0.45 or 0.90
+        anim.Tween(row, { BackgroundColor3 = isAccent and T.AccentDark or T.SurfaceElevated }, "Hover")
+        anim.Tween(bStroke, { Color = isAccent and T.Accent or T.BorderSubtle, Transparency = isAccent and 0.35 or 0 }, "Hover")
     end)
     row.MouseButton1Down:Connect(function()
         anim.Tween(row, { Size = UDim2.new(1, -4, 1, -6), Position = UDim2.fromOffset(2, 3) }, "Press")
     end)
     row.MouseButton1Up:Connect(function()
-        anim.Tween(row, { Size = UDim2.new(1, 0, 1, -4), Position = UDim2.fromOffset(0, 2) }, "Hover")
+        anim.Tween(row, { Size = UDim2.new(1, 0, 1, -4), Position = UDim2.fromOffset(0, 2) }, 0.14, Enum.EasingStyle.Back)
     end)
     row.MouseButton1Click:Connect(function()
         if opts.Callback then task.spawn(opts.Callback) end
@@ -2784,13 +3057,14 @@ end
 --============================================================
 function Controls.Input(ctx, windowObj, parent, opts)
     opts = opts or {}
-    local ui = ctx.Backend.Instance
-    local T  = ctx.ThemeManager.Tokens
+    local ui   = ctx.Backend.Instance
+    local anim = ctx.Animation
+    local T    = ctx.ThemeManager.Tokens
 
     local titleStr = tostring(opts.DisplayName or opts.Name or opts.Title or "Input")
     local row = ui.Create("Frame", {
         Name = "Input_" .. titleStr,
-        Size = UDim2.new(1, 0, 0, 54),
+        Size = UDim2.new(1, 0, 0, 56),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
     }, parent)
@@ -2802,19 +3076,19 @@ function Controls.Input(ctx, windowObj, parent, opts)
         Position = UDim2.new(0, 8, 0, 4),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextSecondary,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = titleStr,
     }, row)
 
     local box = ui.Create("TextBox", {
-        Size = UDim2.new(1, -16, 0, 26),
+        Size = UDim2.new(1, -16, 0, 28),
         Position = UDim2.new(0, 8, 0, 22),
-        BackgroundColor3 = Color3.fromRGB(16, 16, 19),
+        BackgroundColor3 = T.InputBg,
         BorderSizePixel = 0,
         Font = Enum.Font.Gotham,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         PlaceholderText = tostring(opts.Placeholder or "Enter value..."),
         PlaceholderColor3 = T.TextMuted,
@@ -2824,11 +3098,24 @@ function Controls.Input(ctx, windowObj, parent, opts)
     }, row)
     ui.Corner(box, 6)
     ui.Padding(box, 0, 0, 8, 8)
-    local bStroke = ui.Stroke(box, T.BorderSubtle, 1, 0.88)
+    local bStroke = ui.Stroke(box, T.BorderSubtle, 1, 0)
 
-    box.Focused:Connect(function() bStroke.Color = T.Accent; bStroke.Transparency = 0.25 end)
+    local isFocused = false
+    box.MouseEnter:Connect(function()
+        if not isFocused then anim.Tween(bStroke, { Color = T.BorderStrong or T.BorderSubtle }, "Hover") end
+    end)
+    box.MouseLeave:Connect(function()
+        if not isFocused then anim.Tween(bStroke, { Color = T.BorderSubtle }, "Hover") end
+    end)
+    box.Focused:Connect(function()
+        isFocused = true
+        anim.Tween(bStroke, { Color = T.Accent, Transparency = 0.2 }, "Hover")
+        anim.Tween(box, { BackgroundColor3 = T.Surface }, "Hover")
+    end)
     box.FocusLost:Connect(function(enterPressed)
-        bStroke.Color = T.BorderSubtle; bStroke.Transparency = 0.88
+        isFocused = false
+        anim.Tween(bStroke, { Color = T.BorderSubtle, Transparency = 0 }, "Hover")
+        anim.Tween(box, { BackgroundColor3 = T.InputBg }, "Hover")
         if opts.Callback then task.spawn(opts.Callback, box.Text, enterPressed) end
     end)
 
@@ -2853,20 +3140,20 @@ function Controls.Paragraph(ctx, windowObj, parent, opts)
         Name = "Paragraph_" .. titleStr,
         Size = UDim2.new(1, 0, 0, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = Color3.fromRGB(18, 17, 20),
+        BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
     }, parent)
     card:SetAttribute("SearchKey", titleStr)
-    ui.Corner(card, 7)
-    ui.Stroke(card, T.BorderSubtle, 1, 0.92)
-    ui.Padding(card, 9, 9, 10, 10)
+    ui.Corner(card, 6)
+    ui.Stroke(card, T.BorderSubtle, 1, 0)
+    ui.Padding(card, 10, 10, 10, 10)
     ui.Create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, card)
 
     local titleLbl = ui.Create("TextLabel", {
-        Size = UDim2.new(1, 0, 0, 15),
+        Size = UDim2.new(1, 0, 0, 16),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamBold,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = titleStr,
@@ -2878,7 +3165,7 @@ function Controls.Paragraph(ctx, windowObj, parent, opts)
         AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextSecondary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Top,
@@ -2907,11 +3194,11 @@ function Controls.MetricStrip(ctx, windowObj, parent, opts)
     local strip = ui.Create("Frame", {
         Name = "MetricStrip",
         Size = UDim2.new(1, 0, 0, 56),
-        BackgroundColor3 = Color3.fromRGB(18, 16, 19),
+        BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
     }, parent)
-    ui.Corner(strip, 8)
-    ui.Stroke(strip, T.BorderSubtle, 1, 0.92)
+    ui.Corner(strip, 6)
+    ui.Stroke(strip, T.BorderSubtle, 1, 0)
 
     local valLabels = {}
     for i, it in ipairs(items) do
@@ -2925,7 +3212,7 @@ function Controls.MetricStrip(ctx, windowObj, parent, opts)
                 Size = UDim2.new(0, 1, 0, 32),
                 Position = UDim2.new(0, 0, 0.5, -16),
                 BackgroundColor3 = T.BorderSubtle,
-                BackgroundTransparency = 0.90,
+                BackgroundTransparency = 0,
                 BorderSizePixel = 0,
             }, cell)
         end
@@ -2962,7 +3249,7 @@ function Controls.MetricStrip(ctx, windowObj, parent, opts)
 end
 
 --============================================================
--- KEYBINDS OVERVIEW WIDGET (matching reference bottom-right chip strip)
+-- KEYBINDS OVERVIEW WIDGET
 --============================================================
 function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
     opts = opts or {}
@@ -2985,7 +3272,7 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
         LayoutOrder = 1,
     }, box)
     ui.Create("UIGridLayout", {
-        CellSize = UDim2.new(0.5, -3, 0, 36),
+        CellSize = UDim2.new(0.5, -3, 0, 38),
         CellPadding = UDim2.fromOffset(6, 5),
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, chipGrid)
@@ -2997,17 +3284,17 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
         local list = km:GetAll()
         if #list == 0 then
             local emptyChip = ui.Create("Frame", {
-                BackgroundColor3 = Color3.fromRGB(18, 18, 21),
+                BackgroundColor3 = T.SurfaceElevated,
                 BorderSizePixel = 0,
             }, chipGrid)
             ui.Corner(emptyChip, 6)
-            ui.Stroke(emptyChip, T.BorderSubtle, 1, 0.90)
+            ui.Stroke(emptyChip, T.BorderSubtle, 1, 0)
             ui.Create("TextLabel", {
                 Size = UDim2.new(1, -8, 1, 0),
                 Position = UDim2.fromOffset(4, 0),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.Gotham,
-                TextSize = 11,
+                TextSize = 12,
                 TextColor3 = T.TextMuted,
                 Text = "Menu: " .. km:GetMenuToggleKey(),
             }, emptyChip)
@@ -3016,27 +3303,27 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
         for i = 1, math.min(#list, 8) do
             local entry = list[i]
             local chip = ui.Create("Frame", {
-                BackgroundColor3 = Color3.fromRGB(18, 18, 21),
+                BackgroundColor3 = T.SurfaceElevated,
                 BorderSizePixel = 0,
             }, chipGrid)
             ui.Corner(chip, 6)
-            ui.Stroke(chip, T.BorderAccent, 1, 0.65)
+            ui.Stroke(chip, T.BorderSubtle, 1, 0)
             ui.Create("TextLabel", {
                 Size = UDim2.new(1, -12, 0, 14),
                 Position = UDim2.fromOffset(6, 4),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamMedium,
-                TextSize = 10,
+                TextSize = 11,
                 TextColor3 = T.TextSecondary,
                 TextTruncate = Enum.TextTruncate.AtEnd,
                 Text = tostring(entry.Id),
             }, chip)
             ui.Create("TextLabel", {
                 Size = UDim2.new(1, -12, 0, 15),
-                Position = UDim2.fromOffset(6, 18),
+                Position = UDim2.fromOffset(6, 19),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamBold,
-                TextSize = 11,
+                TextSize = 12,
                 TextColor3 = T.AccentBright,
                 Text = km.FormatKey and km.FormatKey(entry.Key) or tostring(entry.Key),
             }, chip)
@@ -3044,23 +3331,31 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
     end
 
     local btnRow = ui.Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 28),
+        Size = UDim2.new(1, 0, 0, 30),
         BackgroundTransparency = 1,
         LayoutOrder = 2,
     }, box)
 
     local refBtn = ui.Create("TextButton", {
         Size = UDim2.new(0.48, 0, 1, 0),
-        BackgroundColor3 = Color3.fromRGB(20, 20, 24),
+        BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
         Font = Enum.Font.GothamSemibold,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         Text = "Refresh Keybinds",
         AutoButtonColor = false,
     }, btnRow)
     ui.Corner(refBtn, 6)
-    ui.Stroke(refBtn, T.BorderSubtle, 1, 0.90)
+    local refStk = ui.Stroke(refBtn, T.BorderSubtle, 1, 0)
+    refBtn.MouseEnter:Connect(function()
+        ctx.Animation.Tween(refBtn, { BackgroundColor3 = T.SurfaceHover }, "Hover")
+        ctx.Animation.Tween(refStk, { Color = T.BorderStrong or T.BorderSubtle }, "Hover")
+    end)
+    refBtn.MouseLeave:Connect(function()
+        ctx.Animation.Tween(refBtn, { BackgroundColor3 = T.SurfaceElevated }, "Hover")
+        ctx.Animation.Tween(refStk, { Color = T.BorderSubtle }, "Hover")
+    end)
     refBtn.MouseButton1Click:Connect(rebuild)
 
     local clearBtn = ui.Create("TextButton", {
@@ -3069,13 +3364,21 @@ function Controls.KeybindsOverview(ctx, windowObj, parent, opts)
         BackgroundColor3 = T.AccentDark,
         BorderSizePixel = 0,
         Font = Enum.Font.GothamSemibold,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         Text = "Reset All Keybinds",
         AutoButtonColor = false,
     }, btnRow)
     ui.Corner(clearBtn, 6)
-    ui.Stroke(clearBtn, T.Accent, 1, 0.45)
+    local clrStk = ui.Stroke(clearBtn, T.Accent, 1, 0.35)
+    clearBtn.MouseEnter:Connect(function()
+        ctx.Animation.Tween(clearBtn, { BackgroundColor3 = T.Accent }, "Hover")
+        ctx.Animation.Tween(clrStk, { Transparency = 0.1 }, "Hover")
+    end)
+    clearBtn.MouseLeave:Connect(function()
+        ctx.Animation.Tween(clearBtn, { BackgroundColor3 = T.AccentDark }, "Hover")
+        ctx.Animation.Tween(clrStk, { Transparency = 0.35 }, "Hover")
+    end)
     clearBtn.MouseButton1Click:Connect(function()
         if opts.OnResetAll then pcall(opts.OnResetAll) end
         rebuild()
@@ -3113,43 +3416,45 @@ function Section.new(ctx, windowObj, parentColumn, opts)
         Name = "Section_" .. titleStr,
         Size = UDim2.new(1, 0, 0, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = Color3.fromRGB(16, 16, 18),
+        BackgroundColor3 = T.Surface,
         BorderSizePixel = 0,
         ClipsDescendants = true,
     }, parentColumn)
     card:SetAttribute("IsSection", true)
     card:SetAttribute("SearchKey", titleStr)
     ui.Corner(card, 10)
-    local cardStroke = ui.Stroke(card, Color3.fromRGB(255, 255, 255), 1, 0.93)
 
     ui.Create("UIListLayout", {
         Padding = UDim.new(0, 0),
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, card)
 
-    -- Editorial Minimalist Card Header (NO loud red square icon boxes)
-    local headerH = hasDesc and 44 or 34
+    local headerH = hasDesc and 46 or 36
     local header = ui.Create("Frame", {
         Name = "CardHeader",
         Size = UDim2.new(1, 0, 0, headerH),
-        BackgroundColor3 = Color3.fromRGB(19, 19, 22),
+        BackgroundTransparency = 1,
         BorderSizePixel = 0,
         LayoutOrder = 0,
     }, card)
-
-    -- Subtle 2px crimson left accent tick
-    local tick = ui.Create("Frame", {
-        Size = UDim2.fromOffset(2, hasDesc and 20 or 14),
-        Position = UDim2.new(0, 12, 0.5, hasDesc and -10 or -7),
-        BackgroundColor3 = T.Accent,
+    local headerClip = ui.Create("Frame", {
+        Name = "CardHeaderClip",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1,
         BorderSizePixel = 0,
+        ClipsDescendants = true,
     }, header)
-    ui.Corner(tick, 1)
-    theme:Bind(tick, "BackgroundColor3", "Accent")
+    local headerFill = ui.Create("Frame", {
+        Name = "CardHeaderFill",
+        Size = UDim2.new(1, 0, 1, 10),
+        BackgroundColor3 = T.SurfaceElevated,
+        BorderSizePixel = 0,
+    }, headerClip)
+    ui.Corner(headerFill, 10)
 
     ui.Create("TextLabel", {
-        Size = UDim2.new(1, -28, 0, 17),
-        Position = UDim2.new(0, 22, 0, hasDesc and 7 or 8),
+        Size = UDim2.new(1, -28, 0, 18),
+        Position = UDim2.new(0, 14, 0, hasDesc and 6 or 9),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamSemibold,
         TextSize = 13,
@@ -3161,12 +3466,12 @@ function Section.new(ctx, windowObj, parentColumn, opts)
 
     if hasDesc then
         ui.Create("TextLabel", {
-            Size = UDim2.new(1, -28, 0, 14),
-            Position = UDim2.new(0, 22, 0, 24),
+            Size = UDim2.new(1, -28, 0, 15),
+            Position = UDim2.new(0, 14, 0, 25),
             BackgroundTransparency = 1,
             Font = Enum.Font.Gotham,
-            TextSize = 11,
-            TextColor3 = T.TextMuted,
+            TextSize = 12,
+            TextColor3 = T.TextSecondary,
             TextXAlignment = Enum.TextXAlignment.Left,
             TextTruncate = Enum.TextTruncate.AtEnd,
             Text = tostring(descStr),
@@ -3176,8 +3481,8 @@ function Section.new(ctx, windowObj, parentColumn, opts)
     -- Hairline divider
     ui.Create("Frame", {
         Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.94,
+        BackgroundColor3 = Color3.fromRGB(38, 38, 44),
+        BackgroundTransparency = 0.25,
         BorderSizePixel = 0,
         LayoutOrder = 1,
     }, card)
@@ -3194,14 +3499,6 @@ function Section.new(ctx, windowObj, parentColumn, opts)
         Padding = UDim.new(0, 2),
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, body)
-
-    -- Subtle hover border highlight
-    card.MouseEnter:Connect(function()
-        anim.Tween(cardStroke, { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.85 }, "Hover")
-    end)
-    card.MouseLeave:Connect(function()
-        anim.Tween(cardStroke, { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.93 }, "Hover")
-    end)
 
     return setmetatable({
         _ctx    = ctx,
@@ -3352,33 +3649,34 @@ function Window.new(ctx, opts)
         BorderSizePixel = 0,
     }, scaleRoot)
     uiScale.Parent = shadowHost
+    -- Ambient drop shadow disabled per clean flat UI spec
 
-    -- Smooth 16px-Rounded Obsidian Shell (with 10px inset so children NEVER poke sharp corners!)
+    -- Smooth 18px-Rounded Obsidian Shell (with 8px inset -> 10px inner cards = exact concentric geometry)
     local main = ui.Create("Frame", {
         Name = "WindowFrame",
         Size = UDim2.new(1, 0, 1, 0),
         BackgroundColor3 = T.Background,
-        BackgroundTransparency = 0.03,
+        BackgroundTransparency = 0,
         BorderSizePixel = 0,
         ZIndex = 2,
     }, shadowHost)
-    ui.Corner(main, 16)
-    ui.Stroke(main, Color3.fromRGB(255, 255, 255), 1, 0.90)
+    ui.Corner(main, 18)
+    ui.Stroke(main, Color3.fromRGB(46, 46, 54), 1, 0)
 
     --========================================================
-    -- INSET FLOATING SIDEBAR CARD (168px wide, 12px rounded, all 11 tabs fit!)
+    -- INSET FLOATING SIDEBAR CARD (172px wide, 10px rounded = 18 - 8)
     --========================================================
     local sideW = dpiCfg.CompactMobile and 56 or 172
     local sidebar = ui.Create("Frame", {
         Name = "FloatingSidebar",
-        Size = UDim2.new(0, sideW, 1, -20),
-        Position = UDim2.fromOffset(10, 10),
-        BackgroundColor3 = T.Surface,
+        Size = UDim2.new(0, sideW, 1, -16),
+        Position = UDim2.fromOffset(8, 8),
+        BackgroundColor3 = T.Sidebar or T.Surface,
         BorderSizePixel = 0,
         ZIndex = 4,
     }, main)
-    ui.Corner(sidebar, 12)
-    ui.Stroke(sidebar, Color3.fromRGB(255, 255, 255), 1, 0.93)
+    ui.Corner(sidebar, 10)
+    ui.Stroke(sidebar, T.BorderSubtle, 1, 0)
 
     -- Compact Brand Header
     local brandBox = ui.Create("Frame", {
@@ -3411,14 +3709,15 @@ function Window.new(ctx, opts)
         }, brandBox)
     end
 
+    local subInit = (type(opts.Subtitle) == "string") and opts.Subtitle or ""
     local brandTitle = ui.Create("TextLabel", {
         Name = "BrandTitle",
         Size = UDim2.new(1, -54, 0, 17),
-        Position = UDim2.fromOffset(32, 6),
+        Position = UDim2.fromOffset(32, subInit ~= "" and 6 or 13),
         BackgroundTransparency = 1,
         RichText = true,
         Font = Enum.Font.GothamBold,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = 'dwag<font color="#FF3048">community</font>',
@@ -3428,15 +3727,15 @@ function Window.new(ctx, opts)
 
     local brandSub = ui.Create("TextLabel", {
         Name = "BrandSub",
-        Size = UDim2.new(1, -54, 0, 13),
+        Size = UDim2.new(1, -54, 0, 14),
         Position = UDim2.fromOffset(32, 23),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
-        TextSize = 10,
+        TextSize = 11,
         TextColor3 = T.TextMuted,
         TextXAlignment = Enum.TextXAlignment.Left,
-        Text = "Obsidian Red Luxe",
-        Visible = not dpiCfg.CompactMobile,
+        Text = subInit,
+        Visible = (not dpiCfg.CompactMobile) and (subInit ~= ""),
         ZIndex = 6,
     }, brandBox)
 
@@ -3536,10 +3835,10 @@ function Window.new(ctx, opts)
         end)
     end)
 
-    -- Sidebar Navigation List (compact 29px rows -> ALL 11 tabs fit cleanly with ZERO clipping!)
+    -- Sidebar Navigation List
     local tabScroll = ui.Create("ScrollingFrame", {
-        Size = UDim2.new(1, -12, 1, -108),
-        Position = UDim2.fromOffset(6, 56),
+        Size = UDim2.new(1, -8, 1, -104),
+        Position = UDim2.fromOffset(4, 54),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 2,
@@ -3554,22 +3853,22 @@ function Window.new(ctx, opts)
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, tabScroll)
 
-    -- Compact Bottom User Pill
+    -- Compact Bottom User Pill (radius 6 = 10 - 4)
     local statusCard = ui.Create("Frame", {
         Name = "StatusFooter",
-        Size = UDim2.new(1, -14, 0, 36),
-        Position = UDim2.new(0, 7, 1, -43),
+        Size = UDim2.new(1, -8, 0, 38),
+        Position = UDim2.new(0, 4, 1, -42),
         BackgroundColor3 = T.SurfaceElevated,
         BorderSizePixel = 0,
         Visible = not dpiCfg.CompactMobile,
         ZIndex = 5,
     }, sidebar)
-    ui.Corner(statusCard, 9)
-    ui.Stroke(statusCard, Color3.fromRGB(255, 255, 255), 1, 0.94)
+    ui.Corner(statusCard, 6)
+    ui.Stroke(statusCard, T.BorderSubtle, 1, 0)
 
     local statusDot = ui.Create("Frame", {
         Size = UDim2.fromOffset(7, 7),
-        Position = UDim2.fromOffset(10, 14),
+        Position = UDim2.fromOffset(10, 15),
         BackgroundColor3 = T.Success,
         BorderSizePixel = 0,
         ZIndex = 6,
@@ -3578,11 +3877,11 @@ function Window.new(ctx, opts)
 
     local lp = Players.LocalPlayer
     ui.Create("TextLabel", {
-        Size = UDim2.new(1, -26, 0, 15),
+        Size = UDim2.new(1, -26, 0, 16),
         Position = UDim2.fromOffset(22, 4),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamSemibold,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextPrimary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -3591,14 +3890,14 @@ function Window.new(ctx, opts)
     }, statusCard)
 
     ui.Create("TextLabel", {
-        Size = UDim2.new(1, -26, 0, 13),
-        Position = UDim2.fromOffset(22, 19),
+        Size = UDim2.new(1, -26, 0, 14),
+        Position = UDim2.fromOffset(22, 20),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
-        TextSize = 10,
-        TextColor3 = T.TextMuted,
+        TextSize = 11,
+        TextColor3 = T.TextSecondary,
         TextXAlignment = Enum.TextXAlignment.Left,
-        Text = "Online · v7.2",
+        Text = tostring(opts.StatusText or ("v" .. tostring(ctx.Version or "4.0"))),
         ZIndex = 6,
     }, statusCard)
 
@@ -3607,26 +3906,26 @@ function Window.new(ctx, opts)
     --========================================================
     local rightHost = ui.Create("Frame", {
         Name = "RightHost",
-        Size = UDim2.new(1, -(sideW + 30), 1, -20),
-        Position = UDim2.fromOffset(sideW + 20, 10),
+        Size = UDim2.new(1, -(sideW + 24), 1, -16),
+        Position = UDim2.fromOffset(sideW + 16, 8),
         BackgroundTransparency = 1,
         ZIndex = 4,
     }, main)
 
-    -- Floating Command Bar (44px tall, 11px rounded)
+    -- Floating Command Bar (44px tall, 10px rounded = 18 - 8)
     local header = ui.Create("Frame", {
         Name = "CommandBar",
         Size = UDim2.new(1, 0, 0, 44),
-        BackgroundColor3 = T.Surface,
+        BackgroundColor3 = T.Header or T.Surface,
         BorderSizePixel = 0,
         ZIndex = 6,
     }, rightHost)
-    ui.Corner(header, 11)
-    ui.Stroke(header, Color3.fromRGB(255, 255, 255), 1, 0.93)
+    ui.Corner(header, 10)
+    ui.Stroke(header, T.BorderSubtle, 1, 0)
 
     local activeTabTitle = ui.Create("TextLabel", {
         Size = UDim2.new(0.45, 0, 0, 19),
-        Position = UDim2.fromOffset(14, 5),
+        Position = UDim2.fromOffset(14, 12),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamBold,
         TextSize = 15,
@@ -3637,15 +3936,16 @@ function Window.new(ctx, opts)
     }, header)
 
     local activeTabDesc = ui.Create("TextLabel", {
-        Size = UDim2.new(0.48, 0, 0, 14),
+        Size = UDim2.new(0.48, 0, 0, 15),
         Position = UDim2.fromOffset(14, 24),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
-        TextSize = 11,
+        TextSize = 12,
         TextColor3 = T.TextMuted,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
-        Text = "Application overview & quick controls",
+        Text = "",
+        Visible = false,
         ZIndex = 7,
     }, header)
     activeTabDesc:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -3671,27 +3971,27 @@ function Window.new(ctx, opts)
         TextXAlignment = Enum.TextXAlignment.Left,
         ZIndex = 8,
     }, header)
-    ui.Corner(searchBox, 99)
-    ui.Padding(searchBox, 0, 0, 12, 24)
-    local searchStroke = ui.Stroke(searchBox, Color3.fromRGB(255, 255, 255), 1, 0.93)
-    searchBox.Focused:Connect(function() anim.Tween(searchStroke, { Color = T.Accent, Transparency = 0.30 }, "Hover") end)
-    searchBox.FocusLost:Connect(function() anim.Tween(searchStroke, { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.93 }, "Hover") end)
+    ui.Corner(searchBox, 7)
+    ui.Padding(searchBox, 0, 0, 10, 24)
+    local searchStroke = ui.Stroke(searchBox, T.BorderSubtle, 1, 0)
+    searchBox.Focused:Connect(function() anim.Tween(searchStroke, { Color = T.Accent, Transparency = 0.25 }, "Hover") end)
+    searchBox.FocusLost:Connect(function() anim.Tween(searchStroke, { Color = T.BorderSubtle, Transparency = 0 }, "Hover") end)
 
     local clearSearchBtn = ui.Create("TextButton", {
         Name = "ClearSearchBtn",
         Size = UDim2.fromOffset(18, 18),
         Position = UDim2.new(1, -120, 0.5, -9),
-        BackgroundColor3 = Color3.fromRGB(34, 34, 40),
+        BackgroundColor3 = T.SurfaceHover,
         BorderSizePixel = 0,
         Font = Enum.Font.GothamBold,
-        TextSize = 10,
+        TextSize = 11,
         TextColor3 = T.TextSecondary,
         Text = "×",
         AutoButtonColor = false,
         Visible = false,
         ZIndex = 10,
     }, header)
-    ui.Corner(clearSearchBtn, 9)
+    ui.Corner(clearSearchBtn, 5)
     clearSearchBtn.MouseButton1Click:Connect(function()
         searchBox.Text = ""
     end)
@@ -3720,9 +4020,7 @@ function Window.new(ctx, opts)
         _onAutoScale     = opts.OnAutoScale,
         _onCompactChanged = opts.OnCompactChanged,
         _onLauncherMoved = opts.OnLauncherMoved,
-        _onAutoScale    = opts.OnAutoScale,
-        _onCompactChanged = opts.OnCompactChanged,
-        _resolveIcon    = opts.ResolveIcon,
+        _resolveIcon     = opts.ResolveIcon,
         _activeTabTitle = activeTabTitle,
         _activeTabDesc  = activeTabDesc,
         _brandTitle     = brandTitle,
@@ -3732,7 +4030,7 @@ function Window.new(ctx, opts)
         _savedPos       = shadowHost.Position,
     }, Window)
 
-    -- Circular minimalist window buttons
+    -- Minimalist window buttons + vector swap icon + vector resize grip
     local function hdrBtn(lbl, xOff, hoverBg, cb)
         local b = ui.Create("TextButton", {
             Size = UDim2.fromOffset(26, 26),
@@ -3746,13 +4044,15 @@ function Window.new(ctx, opts)
             AutoButtonColor = false,
             ZIndex = 8,
         }, header)
-        ui.Corner(b, 13)
+        ui.Corner(b, 7)
         b.MouseEnter:Connect(function() anim.Tween(b, { BackgroundColor3 = hoverBg, TextColor3 = T.TextPrimary }, "Hover") end)
-        b.MouseLeave:Connect(function() anim.Tween(b, { BackgroundColor3 = T.SurfaceElevated, TextColor3 = T.TextSecondary }, "Hover") end)
+        b.MouseLeave:Connect(function() anim.Tween(b, { BackgroundColor3 = T.SurfaceElevated, TextColor3 = T.TextSecondary, Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, xOff, 0.5, -13) }, "Hover") end)
+        b.MouseButton1Down:Connect(function() anim.Tween(b, { Size = UDim2.fromOffset(23, 23), Position = UDim2.new(1, xOff + 1.5, 0.5, -11.5) }, "Press") end)
+        b.MouseButton1Up:Connect(function() anim.Tween(b, { Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, xOff, 0.5, -13) }, 0.14, Enum.EasingStyle.Back) end)
         b.MouseButton1Click:Connect(cb)
         return b
     end
-    hdrBtn("–", -60, Color3.fromRGB(36, 36, 42), function() self:Close() end)
+    hdrBtn("–", -60, T.SurfaceHover, function() self:Close() end)
     hdrBtn("×", -30, T.Accent, function() self:Close() end)
     local compactBtn = ui.Create("TextButton", {
         Name = "CompactSidebarBtn",
@@ -3760,26 +4060,47 @@ function Window.new(ctx, opts)
         Position = UDim2.new(1, -92, 0.5, -13),
         BackgroundColor3 = dpiCfg.CompactMobile and T.Accent or T.SurfaceElevated,
         BorderSizePixel = 0,
-        Font = Enum.Font.GothamBold,
-        TextSize = 13,
-        TextColor3 = dpiCfg.CompactMobile and Color3.new(1, 1, 1) or T.TextSecondary,
-        Text = "⇄",
+        Text = "",
         AutoButtonColor = false,
         ZIndex = 8,
     }, header)
-    ui.Corner(compactBtn, 13)
+    ui.Corner(compactBtn, 7)
+    compactBtn.MouseEnter:Connect(function()
+        if not self._dpiCfg.CompactMobile then anim.Tween(compactBtn, { BackgroundColor3 = T.SurfaceHover }, "Hover") end
+    end)
+    compactBtn.MouseLeave:Connect(function()
+        if not self._dpiCfg.CompactMobile then anim.Tween(compactBtn, { BackgroundColor3 = T.SurfaceElevated }, "Hover") end
+    end)
+    do
+        local icCol = dpiCfg.CompactMobile and Color3.new(1, 1, 1) or T.TextSecondary
+        local topBar = ui.Create("Frame", {
+            Size = UDim2.fromOffset(10, 2),
+            Position = UDim2.fromOffset(9, 9),
+            BackgroundColor3 = icCol,
+            BorderSizePixel = 0,
+            ZIndex = 9,
+        }, compactBtn)
+        ui.Corner(topBar, 1)
+        local botBar = ui.Create("Frame", {
+            Size = UDim2.fromOffset(10, 2),
+            Position = UDim2.fromOffset(7, 15),
+            BackgroundColor3 = icCol,
+            BorderSizePixel = 0,
+            ZIndex = 9,
+        }, compactBtn)
+        ui.Corner(botBar, 1)
+        self._compactIconBars = { topBar, botBar }
+    end
     self._compactBtn = compactBtn
-    self._onCompactChanged = opts.OnCompactChanged
     compactBtn.MouseButton1Click:Connect(function()
         local nextC = not self._dpiCfg.CompactMobile
         self:SetCompactMode(nextC)
-        if self._onCompactChanged then pcall(self._onCompactChanged, nextC) end
     end)
 
     local pageHost = ui.Create("Frame", {
         Name = "PageHost",
-        Size = UDim2.new(1, 0, 1, -54),
-        Position = UDim2.fromOffset(0, 54),
+        Size = UDim2.new(1, 0, 1, -52),
+        Position = UDim2.fromOffset(0, 52),
         BackgroundTransparency = 1,
         ClipsDescendants = true,
         ZIndex = 5,
@@ -3800,27 +4121,56 @@ function Window.new(ctx, opts)
         end
     end)
 
-    -- Resize Grip (inset softly inside rounded bottom-right corner)
+    -- Viewport-Clamped Vector Resize Grip (2 subtle diagonal hairlines inside bottom-right corner)
     local grip = ui.Create("TextButton", {
-        Size = UDim2.fromOffset(16, 16),
-        Position = UDim2.new(1, -18, 1, -18),
+        Name = "ResizeGrip",
+        Size = UDim2.fromOffset(18, 18),
+        Position = UDim2.new(1, -20, 1, -20),
         BackgroundTransparency = 1,
-        Text = "◢",
-        Font = Enum.Font.Gotham,
-        TextSize = 10,
-        TextColor3 = T.TextMuted,
+        Text = "",
         AutoButtonColor = false,
         ZIndex = 20,
     }, main)
+    do
+        local g1 = ui.Create("Frame", {
+            Size = UDim2.fromOffset(10, 1.5),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromOffset(10, 11),
+            Rotation = -45,
+            BackgroundColor3 = T.TextMuted,
+            BorderSizePixel = 0,
+            ZIndex = 21,
+        }, grip)
+        local g2 = ui.Create("Frame", {
+            Size = UDim2.fromOffset(6, 1.5),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromOffset(13, 13),
+            Rotation = -45,
+            BackgroundColor3 = T.TextMuted,
+            BorderSizePixel = 0,
+            ZIndex = 21,
+        }, grip)
+        grip.MouseEnter:Connect(function()
+            anim.Tween(g1, { BackgroundColor3 = T.TextPrimary }, "Hover")
+            anim.Tween(g2, { BackgroundColor3 = T.TextPrimary }, "Hover")
+        end)
+        grip.MouseLeave:Connect(function()
+            anim.Tween(g1, { BackgroundColor3 = T.TextMuted }, "Hover")
+            anim.Tween(g2, { BackgroundColor3 = T.TextMuted }, "Hover")
+        end)
+    end
     grip.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             local startPos = input.Position
             local startSize = shadowHost.Size
             local sc = (uiScale.Parent ~= nil) and math.max(uiScale.Scale, 0.5) or 1.0
+            local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+            local maxW = (vp and vp.X > 100) and math.clamp(math.floor(vp.X / sc) - 24, 660, 1200) or 1200
+            local maxH = (vp and vp.Y > 100) and math.clamp(math.floor(vp.Y / sc) - 24, 420, 820) or 820
             inp:BeginDrag(function(m)
                 local delta = (m.Position - startPos) / sc
-                local nw = math.clamp(startSize.X.Offset + delta.X, 660, 1200)
-                local nh = math.clamp(startSize.Y.Offset + delta.Y, 420, 820)
+                local nw = math.clamp(startSize.X.Offset + delta.X, 660, maxW)
+                local nh = math.clamp(startSize.Y.Offset + delta.Y, 420, maxH)
                 shadowHost.Size = UDim2.fromOffset(nw, nh)
             end)
         end
@@ -4133,7 +4483,9 @@ function Window.new(ctx, opts)
             end
             if self._active then
                 self._activeTabTitle.Text = self._active.Title
-                self._activeTabDesc.Text = self._active.Description or "dwagcommunity — Obsidian Red Luxe"
+                local descTxt = tostring(self._active.Description or "")
+                self._activeTabDesc.Text = descTxt
+                self._activeTabDesc.Visible = (descTxt ~= "")
             end
             return
         end
@@ -4200,6 +4552,7 @@ function Window.new(ctx, opts)
         searchPage.Visible = true
         searchPage.CanvasPosition = Vector2.new(0, 0)
         self._activeTabTitle.Text = "Search Results"
+        self._activeTabDesc.Visible = true
         if matchIdx > 0 then
             self._activeTabDesc.Text = string.format('Found %d matching features across all tabs for "%s"', matchIdx, searchBox.Text:gsub("^%s+", ""):gsub("%s+$", ""))
         else
@@ -4275,16 +4628,21 @@ function Window:SetCompactMode(isCompact)
     self._dpiCfg.CompactMobile = (isCompact == true)
     local sideW = isCompact and 56 or 172
     local anim = self._ctx.Animation
-    anim.Tween(self.Sidebar, { Size = UDim2.new(0, sideW, 1, -20) }, "Tab")
-    anim.Tween(self.RightHost, { Size = UDim2.new(1, -(sideW + 30), 1, -20), Position = UDim2.fromOffset(sideW + 20, 10) }, "Tab")
+    anim.Tween(self.Sidebar, { Size = UDim2.new(0, sideW, 1, -16) }, "Tab")
+    anim.Tween(self.RightHost, { Size = UDim2.new(1, -(sideW + 24), 1, -16), Position = UDim2.fromOffset(sideW + 16, 8) }, "Tab")
     self._brandTitle.Visible = not isCompact
-    self._brandSub.Visible = not isCompact
+    self._brandSub.Visible = (not isCompact) and (self._brandSub.Text ~= "")
     if self._discordBtn then self._discordBtn.Visible = not isCompact end
     self._statusCard.Visible = not isCompact
     if self._compactBtn then
         local T = self._ctx.ThemeManager.Tokens
         self._compactBtn.BackgroundColor3 = isCompact and T.Accent or T.SurfaceElevated
-        self._compactBtn.TextColor3 = isCompact and Color3.new(1, 1, 1) or T.TextSecondary
+        if self._compactIconBars then
+            local barCol = isCompact and Color3.new(1, 1, 1) or T.TextSecondary
+            for _, b in ipairs(self._compactIconBars) do
+                if b and b.Parent then b.BackgroundColor3 = barCol end
+            end
+        end
     end
     for _, t in ipairs(self._tabs) do
         if t.NameLbl then t.NameLbl.Visible = not isCompact end
@@ -4439,7 +4797,7 @@ function Window:_Select(tab)
         local on = (t == tab)
         t.Page.Visible = on
         anim.Tween(t.TabButton, {
-            BackgroundColor3 = on and Color3.fromRGB(26, 17, 20) or Color3.fromRGB(17, 17, 20),
+            BackgroundColor3 = on and T.SurfaceElevated or (T.Sidebar or T.Surface),
             BackgroundTransparency = on and 0 or 1,
         }, "Tab")
         if t.IconImg then
@@ -4462,15 +4820,17 @@ function Window:_Select(tab)
 
     self._active = tab
     self._activeTabTitle.Text = tab.Title
-    local titleY = (self._activeTabDesc and not self._activeTabDesc.Visible) and 12 or 5
+    local descTxt = tostring(tab.Description or "")
+    self._activeTabDesc.Text = descTxt
+    self._activeTabDesc.Visible = (not self._hideTabDesc) and (descTxt ~= "")
+    local titleY = self._activeTabDesc.Visible and 5 or 12
     self._activeTabTitle.Position = UDim2.fromOffset(24, titleY)
     anim.Tween(self._activeTabTitle, { Position = UDim2.fromOffset(14, titleY) }, 0.20, Enum.EasingStyle.Quint)
-    self._activeTabDesc.Text = tab.Description or "dwagcommunity — Obsidian Red Luxe"
     if self._applySearchFilter then pcall(self._applySearchFilter) end
 end
 
 --============================================================
--- TAB CREATION (Compact 29px Nav Items + 2-Column Bento Grid)
+-- TAB CREATION (Compact Nav Items + 2-Column Bento Grid)
 --============================================================
 function Window:CreateTab(opts)
     opts = opts or {}
@@ -4485,15 +4845,15 @@ function Window:CreateTab(opts)
 
     local btn = ui.Create("TextButton", {
         Name = "Tab_" .. titleStr,
-        Size = UDim2.new(1, 0, 0, 29),
-        BackgroundColor3 = Color3.fromRGB(17, 17, 20),
+        Size = UDim2.new(1, 0, 0, 31),
+        BackgroundColor3 = T.Sidebar or T.Surface,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         Text = "",
         AutoButtonColor = false,
         ZIndex = 6,
     }, self.TabScroll)
-    ui.Corner(btn, 7)
+    ui.Corner(btn, 6)
 
     local bar = ui.Create("Frame", {
         Size = UDim2.new(0, 3, 0, 16),
@@ -4523,7 +4883,7 @@ function Window:CreateTab(opts)
         Position = UDim2.new(0, 33, 0, 0),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamMedium,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = T.TextSecondary,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
@@ -4607,7 +4967,7 @@ function Window:CreateTab(opts)
 
     btn.MouseEnter:Connect(function()
         if self._active ~= tab then
-            anim.Tween(btn, { BackgroundColor3 = Color3.fromRGB(22, 22, 26), BackgroundTransparency = 0 }, "Hover")
+            anim.Tween(btn, { BackgroundColor3 = T.SurfaceElevated, BackgroundTransparency = 0 }, "Hover")
             anim.Tween(nameLbl, { Position = UDim2.new(0, 36, 0, 0), TextColor3 = T.TextPrimary }, "Hover")
         end
     end)
