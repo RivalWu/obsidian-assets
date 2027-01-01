@@ -235,10 +235,26 @@ function Animation.Tween(instance, props, durationOrPreset, easingStyle, easingD
         dur = 0.16
     end
 
-    local prev = activeTweens[instance]
-    if prev then
-        pcall(function() prev:Cancel() end)
-        activeTweens[instance] = nil
+    local prevMap = activeTweens[instance]
+    if prevMap then
+        local cancelled = {}
+        for prop, _ in pairs(props) do
+            local prevTw = prevMap[prop]
+            if prevTw then
+                if not cancelled[prevTw] then
+                    cancelled[prevTw] = true
+                    pcall(function() prevTw:Cancel() end)
+                end
+                prevMap[prop] = nil
+            end
+        end
+        if next(cancelled) then
+            for k, twRef in pairs(prevMap) do
+                if cancelled[twRef] then
+                    prevMap[k] = nil
+                end
+            end
+        end
     end
 
     if not Animation.Enabled or dur <= 0 then
@@ -258,14 +274,30 @@ function Animation.Tween(instance, props, durationOrPreset, easingStyle, easingD
         return TweenService:Create(instance, info, props)
     end)
     if ok and tween then
-        activeTweens[instance] = tween
-        if onCompleted then
-            tween.Completed:Once(function(playbackState)
-                if playbackState == Enum.PlaybackState.Completed then
-                    pcall(onCompleted)
-                end
-            end)
+        local propMap = activeTweens[instance]
+        if not propMap then
+            propMap = {}
+            activeTweens[instance] = propMap
         end
+        for prop, _ in pairs(props) do
+            propMap[prop] = tween
+        end
+        tween.Completed:Once(function(playbackState)
+            local pm = activeTweens[instance]
+            if pm then
+                for prop, _ in pairs(props) do
+                    if pm[prop] == tween then
+                        pm[prop] = nil
+                    end
+                end
+                if next(pm) == nil then
+                    activeTweens[instance] = nil
+                end
+            end
+            if onCompleted and playbackState == Enum.PlaybackState.Completed then
+                pcall(onCompleted)
+            end
+        end)
         tween:Play()
         return tween
     else
@@ -1966,6 +1998,9 @@ function Controls.Toggle(ctx, windowObj, parent, opts)
     row.MouseLeave:Connect(function()
         anim.Tween(row, { BackgroundTransparency = 1 }, "Hover")
         anim.Tween(pillStroke, { Transparency = val and 0.25 or 0 }, "Hover")
+        if knob.Size ~= UDim2.fromOffset(15, 15) then
+            anim.Tween(knob, { Size = UDim2.fromOffset(15, 15) }, "Hover")
+        end
     end)
     row.MouseButton1Down:Connect(function()
         anim.Tween(knob, { Size = UDim2.fromOffset(17, 14) }, "Press")
@@ -2088,6 +2123,9 @@ function Controls.Checkbox(ctx, windowObj, parent, opts)
     row.MouseLeave:Connect(function()
         anim.Tween(row, { BackgroundTransparency = 1 }, "Hover")
         anim.Tween(boxStroke, { Color = val and T.AccentBright or (T.BorderStrong or T.BorderSubtle), Transparency = val and 0.25 or 0.1 }, "Hover")
+        if box.Size ~= UDim2.fromOffset(17, 17) then
+            anim.Tween(box, { Size = UDim2.fromOffset(17, 17) }, "Hover")
+        end
     end)
     row.MouseButton1Down:Connect(function()
         anim.Tween(box, { Size = UDim2.fromOffset(15, 15) }, "Press")
