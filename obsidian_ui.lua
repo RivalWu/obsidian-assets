@@ -1320,24 +1320,60 @@ local function bindPopupOutsideDismiss(windowObj, popup, ownerInst)
     local UIS = game:GetService("UserInputService")
     local GuiSvc = game:GetService("GuiService")
     local openedAt = os.clock()
+    local insidePressAt = 0
+    local extraConns = {}
+    local function markInside()
+        insidePressAt = os.clock()
+    end
+    local function hookInside(inst)
+        if not (inst and inst:IsA("GuiObject")) then return end
+        local okC, cn = pcall(function()
+            return inst.InputBegan:Connect(function(inp)
+                if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                    markInside()
+                end
+            end)
+        end)
+        if okC and cn then table.insert(extraConns, cn) end
+    end
+    hookInside(popup)
+    hookInside(ownerInst)
+    if popup then
+        for _, d in ipairs(popup:GetDescendants()) do hookInside(d) end
+        local okDa, da = pcall(function() return popup.DescendantAdded:Connect(hookInside) end)
+        if okDa and da then table.insert(extraConns, da) end
+    end
     local conn
+    local function cleanup()
+        if conn then pcall(function() conn:Disconnect() end); conn = nil end
+        for i = #extraConns, 1, -1 do
+            pcall(function() extraConns[i]:Disconnect() end)
+            extraConns[i] = nil
+        end
+    end
     conn = UIS.InputBegan:Connect(function(input)
         if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
             return
         end
-        if (os.clock() - openedAt) < 0.08 then return end
+        if (os.clock() - openedAt) < 0.14 then return end
         task.defer(function()
             if not (popup and popup.Parent) then
-                if conn then pcall(function() conn:Disconnect() end); conn = nil end
+                cleanup()
                 return
             end
+            if (os.clock() - insidePressAt) < 0.18 then return end
             local pos = input.Position
             local sg = popup:FindFirstAncestorOfClass("ScreenGui")
-            if input.UserInputType == Enum.UserInputType.MouseButton1 and sg and sg.IgnoreGuiInset then
-                local okMl, ml = pcall(function() return UIS:GetMouseLocation() end)
-                if okMl and typeof(ml) == "Vector2" then
-                    pos = ml
-                else
+            if sg and sg.IgnoreGuiInset then
+                if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    local okMl, ml = pcall(function() return UIS:GetMouseLocation() end)
+                    if okMl and typeof(ml) == "Vector2" then
+                        pos = ml
+                    else
+                        local okGi, gi = pcall(function() return GuiSvc:GetGuiInset() end)
+                        if okGi and gi then pos = Vector2.new(pos.X + gi.X, pos.Y + gi.Y) end
+                    end
+                elseif input.UserInputType == Enum.UserInputType.Touch then
                     local okGi, gi = pcall(function() return GuiSvc:GetGuiInset() end)
                     if okGi and gi then pos = Vector2.new(pos.X + gi.X, pos.Y + gi.Y) end
                 end
@@ -1352,9 +1388,7 @@ local function bindPopupOutsideDismiss(windowObj, popup, ownerInst)
             end
         end)
     end)
-    return function()
-        if conn then pcall(function() conn:Disconnect() end); conn = nil end
-    end
+    return cleanup
 end
 
 --============================================================
